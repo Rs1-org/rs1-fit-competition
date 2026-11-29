@@ -1,5 +1,6 @@
 using AutoMapper;
 using Competition.Application.DTOs.StadiumDto;
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Application.Services;
 using Competition.Domain.Entities;
@@ -39,6 +40,10 @@ public class CreateStadiumCommandHandler : IRequestHandler<CreateStadiumCommand,
         {
             throw new ValidationException("Couldn't create stadium");
         }
+
+        // Same slug = same URL, so a second stadium with that name could never be opened.
+        if (await _stadium.SlugExistsAsync(stadium.Slug!, null, cancellationToken))
+            throw BusinessRule.Violation(nameof(request.Name), $"A stadium named '{request.Name}' (or a very similar name) already exists.");
 
         // Attached by navigation: GeoData and the stadium are inserted in the same SaveChanges.
         stadium.GeoData = geoData;

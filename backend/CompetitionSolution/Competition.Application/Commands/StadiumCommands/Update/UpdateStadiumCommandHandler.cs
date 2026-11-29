@@ -37,12 +37,16 @@ public class UpdateStadiumCommandHandler : IRequestHandler<UpdateStadiumCommand,
             throw new KeyNotFoundException($"Couldn't find any stadium with slug {request.Slug}");
         }
 
+        var slug = SlugHelper.GenerateSlug(request.Name!);
+        if (await _stadium.SlugExistsAsync(slug, stadium.Id, cancellationToken))
+            throw BusinessRule.Violation(nameof(request.Name), $"A stadium named '{request.Name}' (or a very similar name) already exists.");
+
         stadium.Name = request.Name;
         stadium.Capacity = request.Capacity;
         stadium.DateOfConstruction = DateTime.SpecifyKind(request.DateOfConstruction, DateTimeKind.Utc);
         // Set only the FK: nulling the loaded City navigation makes EF treat it as severing the required relationship.
         stadium.CityId = await _lookup.GetRequiredIdAsync<City>(request.CityPublicId, cancellationToken);
-        stadium.Slug = SlugHelper.GenerateSlug(request.Name!);
+        stadium.Slug = slug;
 
         string? replacedPictureUrl = null;
         if (request.Picture != null)

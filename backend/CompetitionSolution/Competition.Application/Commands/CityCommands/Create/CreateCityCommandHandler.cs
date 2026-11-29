@@ -1,5 +1,6 @@
 using AutoMapper;
 using Competition.Application.DTOs.CityDto;
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Domain.Entities;
 using FluentValidation;
@@ -36,6 +37,10 @@ public class CreateCityCommandHandler:IRequestHandler<CreateCityCommand,CityName
         {
             throw new ValidationException("Couldn't create city");
         }
+
+        // Same slug = same URL, so a second city with that name could never be opened.
+        if (await _city.SlugExistsAsync(city.Slug!, null, cancellationToken))
+            throw BusinessRule.Violation(nameof(request.Name), $"A city named '{request.Name}' (or a very similar name) already exists.");
 
         // Attached by navigation: GeoData and the city are inserted in the same SaveChanges.
         city.GeoData = geoData;

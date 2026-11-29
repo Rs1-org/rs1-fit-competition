@@ -32,8 +32,12 @@ namespace Competition.Application.Commands.CityCommands.Update
                 throw new KeyNotFoundException($"Couldn't find any city with {request.Slug}");
             }
 
+            var slug = SlugHelper.GenerateSlug(request.Name);
+            if (await _city.SlugExistsAsync(slug, city.Id, cancellationToken))
+                throw BusinessRule.Violation(nameof(request.Name), $"A city named '{request.Name}' (or a very similar name) already exists.");
+
             city.Name = request.Name;
-            city.Slug = SlugHelper.GenerateSlug(request.Name);
+            city.Slug = slug;
             city.Population = request.Population;
             city.IsCapital = request.IsCapital;
 

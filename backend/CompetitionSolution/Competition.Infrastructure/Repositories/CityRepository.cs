@@ -30,6 +30,12 @@ public class CityRepository : Repository<City>, ICity
         return await _context.Cities.Include(c => c.GeoData).Include(c => c.Country).FirstOrDefaultAsync(c => c.Slug == slug, cancellationToken);
     }
 
+    // The soft-delete query filter skips deleted rows, the same rows the unique index ignores.
+    public async Task<bool> SlugExistsAsync(string slug, Guid? excludeId, CancellationToken cancellationToken = default) =>
+        await _context.Cities.AnyAsync(
+            c => c.Slug == slug && (!excludeId.HasValue || c.Id != excludeId.Value),
+            cancellationToken);
+
     public async Task<PagedResult<City>> GetPagedByCountryAsync(Guid countryId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         return await _context.Cities

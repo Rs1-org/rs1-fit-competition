@@ -194,6 +194,10 @@ namespace Competition.Infrastructure.Migrations
                     b.HasIndex("PublicId")
                         .IsUnique();
 
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
                     b.ToTable("Cities", (string)null);
                 });
 
@@ -467,6 +471,10 @@ namespace Competition.Infrastructure.Migrations
 
                     b.HasIndex("PublicId")
                         .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("Countries", (string)null);
                 });
@@ -1401,6 +1409,10 @@ namespace Competition.Infrastructure.Migrations
 
                     b.HasIndex("PublicId")
                         .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("Stadiums", (string)null);
                 });

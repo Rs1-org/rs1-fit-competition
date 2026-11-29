@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Competition.Application.DTOs.CountryDto;
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Application.Services;
 using Competition.Domain.Entities;
@@ -29,11 +30,6 @@ namespace Competition.Application.Commands.CountryCommands.Create
 
         public async Task<CountryNameDto>Handle(CreateCountryCommands request,CancellationToken cancellationToken)
         {
-            // The flag picture is optional.
-            string? pictureUrl = null;
-            if (request.Picture != null)
-                pictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
-
             var country = _mapper.Map<Country>(request);
 
             if (country == null)
@@ -41,8 +37,13 @@ namespace Competition.Application.Commands.CountryCommands.Create
                 throw new ValidationException("Couldn't create country");
             }
 
+            // Same slug = same URL, so a second country with that name could never be opened.
+            if (await _country.SlugExistsAsync(country.Slug!, null, cancellationToken))
+                throw BusinessRule.Violation(nameof(request.Name), $"A country named '{request.Name}' (or a very similar name) already exists.");
 
-            country.PictureUrl = pictureUrl;
+            // The flag picture is optional; uploaded only once the country can be created.
+            if (request.Picture != null)
+                country.PictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
 
 
             await _country.AddAsync(country, cancellationToken);

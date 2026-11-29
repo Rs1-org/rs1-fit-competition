@@ -139,6 +139,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
             e.Property(x => x.Name).IsRequired().HasMaxLength(100);
             e.Property(x => x.Slug).IsRequired().HasMaxLength(120);
             e.Property(x => x.PictureUrl).HasMaxLength(500);
+            e.HasIndex(x => x.Slug).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
             e.HasQueryFilter(x => x.DeletedAt == null);
         });
 
@@ -147,6 +148,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
             e.ToTable("Cities");
             e.Property(x => x.Name).IsRequired().HasMaxLength(100);
             e.Property(x => x.Slug).IsRequired().HasMaxLength(120);
+            e.HasIndex(x => x.Slug).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
             e.HasOne(x => x.Country)
                 .WithMany(c => c.Cities)
                 .HasForeignKey(x => x.CountryId)
@@ -164,6 +166,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
             e.Property(x => x.Name).IsRequired().HasMaxLength(150);
             e.Property(x => x.Slug).IsRequired().HasMaxLength(170);
             e.Property(x => x.PictureUrl).HasMaxLength(500);
+            e.HasIndex(x => x.Slug).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
             e.HasOne(x => x.City)
                 .WithMany()
                 .HasForeignKey(x => x.CityId)
