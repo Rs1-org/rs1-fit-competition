@@ -12,8 +12,17 @@ public class PaymentStore(AppDbContext db) : IPaymentStore
     public Task<ApplicationUser?> FindUserAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.FirstOrDefaultAsync(x => x.Id == userId && x.IsActive, cancellationToken);
 
-    public Task<PaymentTransaction?> FindBySessionAsync(string sessionId, CancellationToken cancellationToken) =>
-        db.PaymentTransactions.Include(x => x.User).FirstOrDefaultAsync(x => x.StripeSessionId == sessionId, cancellationToken);
+    public async Task<PaymentTransaction?> FindForWebhookAsync(string? transactionReference, string sessionId, CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(transactionReference))
+        {
+            var byReference = await db.PaymentTransactions.Include(x => x.User)
+                .FirstOrDefaultAsync(x => x.PublicId == transactionReference, cancellationToken);
+            if (byReference is not null) return byReference;
+        }
+        return await db.PaymentTransactions.Include(x => x.User)
+            .FirstOrDefaultAsync(x => x.StripeSessionId == sessionId, cancellationToken);
+    }
 
     public Task<PaymentTransaction?> GetLatestAsync(Guid userId, CancellationToken cancellationToken) =>
         db.PaymentTransactions.AsNoTracking().Where(x => x.UserId == userId)
@@ -21,6 +30,12 @@ public class PaymentStore(AppDbContext db) : IPaymentStore
 
     public async Task AddAsync(PaymentTransaction payment, CancellationToken cancellationToken) =>
         await db.PaymentTransactions.AddAsync(payment, cancellationToken);
+
+    public Task<bool> UnmatchedExistsAsync(string sessionId, CancellationToken cancellationToken) =>
+        db.UnmatchedPayments.AnyAsync(x => x.StripeSessionId == sessionId, cancellationToken);
+
+    public async Task AddUnmatchedAsync(UnmatchedPayment payment, CancellationToken cancellationToken) =>
+        await db.UnmatchedPayments.AddAsync(payment, cancellationToken);
 }
 
 public class PremiumAccess(AppDbContext db, IClock clock) : IPremiumAccess

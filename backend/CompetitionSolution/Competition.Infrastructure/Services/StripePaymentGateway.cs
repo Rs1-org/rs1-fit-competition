@@ -10,11 +10,12 @@ namespace Competition.Infrastructure.Services;
 public class StripePaymentGateway(IOptions<StripeSettings> stripeOptions) : IPaymentGateway
 {
     private const string PaidStatus = "paid";
+    public const string TransactionMetadataKey = "transactionId";
     private readonly StripeSettings settings = stripeOptions.Value;
 
     public PremiumPricingDto GetPricing() => new(settings.MonthlyPriceCents, settings.Currency);
 
-    public async Task<CheckoutSession> CreateCheckoutAsync(string? customerEmail, int months, CancellationToken cancellationToken)
+    public async Task<CheckoutSession> CreateCheckoutAsync(string transactionReference, string? customerEmail, int months, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(settings.SecretKey))
             throw BusinessRule.Violation("Payment", "Payments are not configured.");
@@ -25,6 +26,9 @@ public class StripePaymentGateway(IOptions<StripeSettings> stripeOptions) : IPay
         {
             Mode = "payment",
             CustomerEmail = customerEmail,
+            // Both point back at the PaymentTransaction; metadata is the fallback if ClientReferenceId is missing.
+            ClientReferenceId = transactionReference,
+            Metadata = new Dictionary<string, string> { [TransactionMetadataKey] = transactionReference },
             SuccessUrl = settings.SuccessUrl,
             CancelUrl = settings.CancelUrl,
             LineItems =
@@ -69,13 +73,21 @@ public class StripePaymentGateway(IOptions<StripeSettings> stripeOptions) : IPay
         }
 
         if (stripeEvent.Data.Object is not Session session) return null;
-        return stripeEvent.Type switch
+        PaymentWebhookOutcome? outcome = stripeEvent.Type switch
         {
-            EventTypes.CheckoutSessionCompleted when session.PaymentStatus == PaidStatus =>
-                new PaymentWebhookEvent(PaymentWebhookOutcome.Paid, session.Id, session.PaymentIntentId),
-            EventTypes.CheckoutSessionExpired =>
-                new PaymentWebhookEvent(PaymentWebhookOutcome.Expired, session.Id, null),
+            EventTypes.CheckoutSessionCompleted when session.PaymentStatus == PaidStatus => PaymentWebhookOutcome.Paid,
+            EventTypes.CheckoutSessionExpired => PaymentWebhookOutcome.Expired,
             _ => null,
         };
+        if (outcome is null) return null;
+
+        var reference = !string.IsNullOrWhiteSpace(session.ClientReferenceId)
+            ? session.ClientReferenceId
+            : session.Metadata?.GetValueOrDefault(TransactionMetadataKey);
+        return new PaymentWebhookEvent(
+            outcome.Value, session.Id,
+            outcome == PaymentWebhookOutcome.Paid ? session.PaymentIntentId : null,
+            reference, session.AmountTotal ?? 0, session.Currency ?? string.Empty,
+            session.CustomerDetails?.Email ?? session.CustomerEmail);
     }
 }

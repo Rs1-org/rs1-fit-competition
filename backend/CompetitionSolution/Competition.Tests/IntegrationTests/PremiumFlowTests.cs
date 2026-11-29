@@ -37,12 +37,17 @@ public class PremiumFlowTests(WebApplicationFactory<Program> factory) : BaseInte
     {
         public PremiumPricingDto GetPricing() => new(499, "eur");
 
-        public Task<CheckoutSession> CreateCheckoutAsync(string? customerEmail, int months, CancellationToken cancellationToken) =>
-            Task.FromResult(new CheckoutSession("cs_" + Guid.NewGuid().ToString("N"), "https://stripe.test/pay", 499 * months, "eur"));
+        // The session id embeds the reference, so a test can see which transaction the session was created for.
+        public Task<CheckoutSession> CreateCheckoutAsync(string transactionReference, string? customerEmail, int months, CancellationToken cancellationToken) =>
+            Task.FromResult(new CheckoutSession("cs_" + transactionReference, "https://stripe.test/pay", 499 * months, "eur"));
 
-        public PaymentWebhookEvent? ParseWebhook(string payload, string signature) => signature == "good"
-            ? new PaymentWebhookEvent(PaymentWebhookOutcome.Paid, payload, "pi_1")
-            : throw BusinessRule.Violation("Signature", "The Stripe signature is not valid.");
+        // Payload is "<sessionId>" or "<sessionId>|<clientReferenceId>".
+        public PaymentWebhookEvent? ParseWebhook(string payload, string signature)
+        {
+            if (signature != "good") throw BusinessRule.Violation("Signature", "The Stripe signature is not valid.");
+            var parts = payload.Split('|');
+            return new PaymentWebhookEvent(PaymentWebhookOutcome.Paid, parts[0], "pi_1", parts.ElementAtOrDefault(1), 499, "eur", "payer@example.invalid");
+        }
     }
 
     private async Task<ApplicationUser> SignIn(Instant? premiumUntil = null)
@@ -104,7 +109,8 @@ public class PremiumFlowTests(WebApplicationFactory<Program> factory) : BaseInte
             var payment = await scope.ServiceProvider.GetRequiredService<AppDbContext>().PaymentTransactions.SingleAsync(x => x.UserId == user.Id);
             payment.Status.Should().Be(PaymentStatus.Pending);
             (payment.AmountCents, payment.Currency, payment.Months).Should().Be((1497, "eur", 3));
-            sessionId = payment.StripeSessionId;
+            payment.StripeSessionId.Should().Be("cs_" + payment.PublicId);
+            sessionId = payment.StripeSessionId!;
         }
         (await Client.GetAsync("/api/statistic/advanced/players")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
@@ -128,6 +134,53 @@ public class PremiumFlowTests(WebApplicationFactory<Program> factory) : BaseInte
         saved.StripePaymentIntentId.Should().Be("pi_1");
         saved.PaidAt.Should().NotBeNull();
         (saved.User.PremiumUntil > Days(89)).Should().BeTrue();
+    }
+
+    private async Task<HttpStatusCode> SendWebhook(string payload)
+    {
+        var webhook = new HttpRequestMessage(HttpMethod.Post, "/api/payment/webhook") { Content = new StringContent(payload, Encoding.UTF8, "application/json") };
+        webhook.Headers.Add("Stripe-Signature", "good");
+        return (await Client.SendAsync(webhook)).StatusCode;
+    }
+
+    [Fact]
+    public async Task PaidWebhook_FindsTheTransactionByReference_WhenTheSessionIdWasNeverSaved()
+    {
+        var user = await SignIn();
+        (await Client.PostAsJsonAsync("/api/payment/checkout", new { months = 1 })).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        string publicId;
+        using (var scope = ServiceProvider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var payment = await db.PaymentTransactions.SingleAsync(x => x.UserId == user.Id);
+            publicId = payment.PublicId;
+            payment.StripeSessionId = null; // as if the save after creating the session had failed
+            await db.SaveChangesAsync();
+        }
+
+        (await SendWebhook($"cs_live_{publicId}|{publicId}")).Should().Be(HttpStatusCode.OK);
+        (await SendWebhook($"cs_live_{publicId}|{publicId}")).Should().Be(HttpStatusCode.OK);
+
+        using var check = ServiceProvider.CreateScope();
+        var saved = await check.ServiceProvider.GetRequiredService<AppDbContext>().PaymentTransactions.Include(x => x.User).SingleAsync(x => x.UserId == user.Id);
+        saved.Status.Should().Be(PaymentStatus.Paid);
+        saved.StripeSessionId.Should().Be($"cs_live_{publicId}");
+        (saved.User.PremiumUntil < Days(31)).Should().BeTrue("a redelivered event must not extend twice");
+    }
+
+    [Fact]
+    public async Task PaidWebhook_WithNoMatchingTransaction_IsRecordedOnceForReview()
+    {
+        var sessionId = "cs_orphan_" + Guid.NewGuid().ToString("N");
+
+        (await SendWebhook(sessionId + "|unknownreference")).Should().Be(HttpStatusCode.OK);
+        (await SendWebhook(sessionId + "|unknownreference")).Should().Be(HttpStatusCode.OK);
+
+        using var scope = ServiceProvider.CreateScope();
+        var unmatched = await scope.ServiceProvider.GetRequiredService<AppDbContext>().UnmatchedPayments.Where(x => x.StripeSessionId == sessionId).ToListAsync();
+        unmatched.Should().ContainSingle();
+        (unmatched[0].ClientReferenceId, unmatched[0].AmountCents, unmatched[0].StripePaymentIntentId).Should().Be(("unknownreference", 499L, "pi_1"));
     }
 
     [Fact]

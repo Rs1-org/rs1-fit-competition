@@ -1,3 +1,4 @@
+using Competition.Application.Auth.Interfaces;
 using Competition.Application.Commands.PaymentCommands;
 using Competition.Application.Commands.PaymentCommands.Validators;
 using Competition.Application.Interfaces;
@@ -7,6 +8,7 @@ using Competition.Domain.Entities;
 using Competition.Domain.Entities.Payments;
 using FluentAssertions;
 using FluentValidation;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NodaTime;
 
@@ -23,7 +25,7 @@ public class PremiumHandlerTests
     {
         var clock = new Mock<IClock>();
         clock.Setup(x => x.GetCurrentInstant()).Returns(Now);
-        return new(store.Object, gateway.Object, unit.Object, clock.Object);
+        return new(store.Object, gateway.Object, unit.Object, clock.Object, NullLogger<HandleStripeWebhookCommandHandler>.Instance);
     }
 
     private PaymentTransaction Payment(Instant? premiumUntil = null, PaymentStatus status = PaymentStatus.Pending, int months = 1)
@@ -33,12 +35,12 @@ public class PremiumHandlerTests
             StripeSessionId = "cs_1", Months = months, Status = status,
             User = new ApplicationUser { Id = Guid.NewGuid(), PremiumUntil = premiumUntil },
         };
-        store.Setup(x => x.FindBySessionAsync("cs_1", It.IsAny<CancellationToken>())).ReturnsAsync(payment);
+        store.Setup(x => x.FindForWebhookAsync(It.IsAny<string?>(), "cs_1", It.IsAny<CancellationToken>())).ReturnsAsync(payment);
         return payment;
     }
 
-    private void Event(PaymentWebhookOutcome outcome) => gateway.Setup(x => x.ParseWebhook("{}", "sig"))
-        .Returns(new PaymentWebhookEvent(outcome, "cs_1", "pi_1"));
+    private void Event(PaymentWebhookOutcome outcome, string? reference = "ref_1") => gateway.Setup(x => x.ParseWebhook("{}", "sig"))
+        .Returns(new PaymentWebhookEvent(outcome, "cs_1", "pi_1", reference, 499, "eur", "payer@example.invalid"));
 
     [Fact]
     public async Task PaidEvent_ActivatesPremium_AndRecordsTheTransaction()
@@ -104,14 +106,146 @@ public class PremiumHandlerTests
     }
 
     [Fact]
-    public async Task UnknownSession_IsIgnored()
+    public async Task PaidEvent_BackfillsTheSessionId_WhenItWasNeverSaved()
     {
-        store.Setup(x => x.FindBySessionAsync("cs_1", It.IsAny<CancellationToken>())).ReturnsAsync((PaymentTransaction?)null);
+        var payment = Payment();
+        payment.StripeSessionId = null;
         Event(PaymentWebhookOutcome.Paid);
 
         await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
 
+        payment.StripeSessionId.Should().Be("cs_1");
+        payment.Status.Should().Be(PaymentStatus.Paid);
+    }
+
+    [Fact]
+    public async Task PaidEvent_SettlesAFailedCheckout_WhenStripeCreatedTheSessionAnyway()
+    {
+        var payment = Payment(status: PaymentStatus.Failed);
+        Event(PaymentWebhookOutcome.Paid);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        payment.Status.Should().Be(PaymentStatus.Paid);
+        payment.User.PremiumUntil.Should().Be(Now + Duration.FromDays(30));
+    }
+
+    [Fact]
+    public async Task UnknownPaidSession_IsRecordedForReview()
+    {
+        UnmatchedPayment? recorded = null;
+        store.Setup(x => x.AddUnmatchedAsync(It.IsAny<UnmatchedPayment>(), It.IsAny<CancellationToken>()))
+            .Callback<UnmatchedPayment, CancellationToken>((x, _) => recorded = x);
+        Event(PaymentWebhookOutcome.Paid);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        recorded.Should().NotBeNull();
+        (recorded!.StripeSessionId, recorded.ClientReferenceId, recorded.AmountCents, recorded.ReceivedAt).Should().Be(("cs_1", "ref_1", 499L, Now));
+        unit.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UnknownPaidSession_RedeliveredEvent_IsNotRecordedTwice()
+    {
+        store.Setup(x => x.UnmatchedExistsAsync("cs_1", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Event(PaymentWebhookOutcome.Paid);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        store.Verify(x => x.AddUnmatchedAsync(It.IsAny<UnmatchedPayment>(), It.IsAny<CancellationToken>()), Times.Never);
         unit.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ReferenceMatchingAnotherSession_IsRecordedForReview_WithoutGrantingPremium()
+    {
+        var payment = Payment();
+        payment.StripeSessionId = "cs_other";
+        Event(PaymentWebhookOutcome.Paid);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        payment.Status.Should().Be(PaymentStatus.Pending);
+        payment.User.PremiumUntil.Should().BeNull();
+        store.Verify(x => x.AddUnmatchedAsync(It.IsAny<UnmatchedPayment>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task PaidEvent_OnAnExpiredTransaction_IsRecordedForReview_WithoutGrantingPremium()
+    {
+        var payment = Payment(status: PaymentStatus.Expired);
+        Event(PaymentWebhookOutcome.Paid);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        payment.Status.Should().Be(PaymentStatus.Expired);
+        payment.User.PremiumUntil.Should().BeNull();
+        store.Verify(x => x.AddUnmatchedAsync(It.IsAny<UnmatchedPayment>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UnknownExpiredSession_IsIgnored()
+    {
+        Event(PaymentWebhookOutcome.Expired);
+
+        await Handler().Handle(new HandleStripeWebhookCommand("{}", "sig"), default);
+
+        store.Verify(x => x.AddUnmatchedAsync(It.IsAny<UnmatchedPayment>(), It.IsAny<CancellationToken>()), Times.Never);
+        unit.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private CreateCheckoutSessionCommandHandler CheckoutHandler(ApplicationUser user)
+    {
+        var currentUser = new Mock<ICurrentUser>();
+        currentUser.Setup(x => x.UserId).Returns(user.Id);
+        store.Setup(x => x.FindUserAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        gateway.Setup(x => x.GetPricing()).Returns(new PremiumPricingDto(499, "eur"));
+        return new(currentUser.Object, store.Object, gateway.Object, unit.Object);
+    }
+
+    [Fact]
+    public async Task Checkout_SavesThePendingTransaction_BeforeCreatingTheSession_AndLinksThem()
+    {
+        var user = new ApplicationUser { Id = Guid.NewGuid(), Email = "a@example.invalid" };
+        PaymentTransaction? saved = null;
+        var saves = 0;
+        var savesBeforeGateway = -1;
+        store.Setup(x => x.AddAsync(It.IsAny<PaymentTransaction>(), It.IsAny<CancellationToken>()))
+            .Callback<PaymentTransaction, CancellationToken>((x, _) => saved = x);
+        unit.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).Callback(() => saves++).Returns(Task.CompletedTask);
+        gateway.Setup(x => x.CreateCheckoutAsync(It.IsAny<string>(), user.Email, 3, It.IsAny<CancellationToken>()))
+            .Callback(() => savesBeforeGateway = saves)
+            .ReturnsAsync((string reference, string? _, int _, CancellationToken _) =>
+                new CheckoutSession("cs_" + reference, "https://stripe.test/pay", 1497, "eur"));
+
+        var result = await CheckoutHandler(user).Handle(new CreateCheckoutSessionCommand(3), default);
+
+        result.Url.Should().Be("https://stripe.test/pay");
+        savesBeforeGateway.Should().Be(1, "the Pending row must exist before Stripe creates the session");
+        saved!.PublicId.Should().NotBeNullOrEmpty();
+        gateway.Verify(x => x.CreateCheckoutAsync(saved.PublicId, user.Email, 3, It.IsAny<CancellationToken>()), Times.Once);
+        saved.StripeSessionId.Should().Be("cs_" + saved.PublicId);
+        (saved.Status, saved.AmountCents, saved.UserId).Should().Be((PaymentStatus.Pending, 1497L, user.Id));
+        saves.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Checkout_MarksTheTransactionFailed_WhenStripeRejectsTheSession()
+    {
+        var user = new ApplicationUser { Id = Guid.NewGuid(), Email = "a@example.invalid" };
+        PaymentTransaction? saved = null;
+        store.Setup(x => x.AddAsync(It.IsAny<PaymentTransaction>(), It.IsAny<CancellationToken>()))
+            .Callback<PaymentTransaction, CancellationToken>((x, _) => saved = x);
+        gateway.Setup(x => x.CreateCheckoutAsync(It.IsAny<string>(), It.IsAny<string?>(), 1, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new ValidationException("The payment could not be started."));
+
+        var act = () => CheckoutHandler(user).Handle(new CreateCheckoutSessionCommand(1), default);
+
+        await act.Should().ThrowAsync<ValidationException>();
+        saved!.Status.Should().Be(PaymentStatus.Failed);
+        saved.StripeSessionId.Should().BeNull();
+        unit.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]
@@ -122,7 +256,7 @@ public class PremiumHandlerTests
         var act = () => Handler().Handle(new HandleStripeWebhookCommand("{}", "bad"), default);
 
         await act.Should().ThrowAsync<ValidationException>();
-        store.Verify(x => x.FindBySessionAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        store.Verify(x => x.FindForWebhookAsync(It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Theory]
