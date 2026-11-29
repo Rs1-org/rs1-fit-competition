@@ -87,13 +87,27 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         modelBuilder.Entity<PaymentTransaction>(e =>
         {
             e.Property(x => x.Currency).IsRequired().HasMaxLength(3);
-            e.Property(x => x.StripeSessionId).IsRequired().HasMaxLength(255);
+            // Optional: the row is saved before Stripe creates the session.
+            e.Property(x => x.StripeSessionId).HasMaxLength(255);
             e.Property(x => x.StripePaymentIntentId).HasMaxLength(255);
             // Concurrency token: two simultaneous webhook deliveries cannot both extend premium.
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
+            // Postgres treats NULLs as distinct, so pending rows without a session do not collide.
             e.HasIndex(x => x.StripeSessionId).IsUnique();
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasQueryFilter(x => x.DeletedAt == null);
+        });
+
+        modelBuilder.Entity<UnmatchedPayment>(e =>
+        {
+            e.Property(x => x.StripeSessionId).IsRequired().HasMaxLength(255);
+            e.Property(x => x.ClientReferenceId).HasMaxLength(255);
+            e.Property(x => x.StripePaymentIntentId).HasMaxLength(255);
+            e.Property(x => x.Currency).IsRequired().HasMaxLength(3);
+            e.Property(x => x.CustomerEmail).HasMaxLength(256);
+            // One row per session, so a redelivered event is not recorded twice.
+            e.HasIndex(x => x.StripeSessionId).IsUnique();
             e.HasQueryFilter(x => x.DeletedAt == null);
         });
 
@@ -575,5 +589,6 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Round> Rounds { get; set; } = null!;
     public DbSet<UserPreference> UserPreferences { get; set; } = null!;
     public DbSet<PaymentTransaction> PaymentTransactions { get; set; } = null!;
+    public DbSet<UnmatchedPayment> UnmatchedPayments { get; set; } = null!;
 
 }

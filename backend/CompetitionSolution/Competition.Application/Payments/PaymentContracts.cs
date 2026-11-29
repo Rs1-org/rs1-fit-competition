@@ -12,13 +12,25 @@ public record PremiumPricingDto(long MonthlyPriceCents, string Currency);
 public record CheckoutSession(string SessionId, string Url, long AmountCents, string Currency);
 
 public enum PaymentWebhookOutcome { Paid, Expired }
-public record PaymentWebhookEvent(PaymentWebhookOutcome Outcome, string SessionId, string? PaymentIntentId);
+/// <summary>
+/// A Checkout session event. <paramref name="ClientReferenceId"/> is the transaction's PublicId
+/// (from ClientReferenceId, or Metadata["transactionId"] as a fallback).
+/// </summary>
+public record PaymentWebhookEvent(
+    PaymentWebhookOutcome Outcome,
+    string SessionId,
+    string? PaymentIntentId,
+    string? ClientReferenceId = null,
+    long AmountCents = 0,
+    string Currency = "",
+    string? CustomerEmail = null);
 
 /// <summary>The card processor, hidden from the Application layer.</summary>
 public interface IPaymentGateway
 {
     PremiumPricingDto GetPricing();
-    Task<CheckoutSession> CreateCheckoutAsync(string? customerEmail, int months, CancellationToken cancellationToken);
+    /// <summary>Creates the session with <paramref name="transactionReference"/> as its client reference, so the webhook can find the transaction.</summary>
+    Task<CheckoutSession> CreateCheckoutAsync(string transactionReference, string? customerEmail, int months, CancellationToken cancellationToken);
     /// <summary>Verifies the signature. Returns null for event types that need no action.</summary>
     PaymentWebhookEvent? ParseWebhook(string payload, string signature);
 }
@@ -26,9 +38,12 @@ public interface IPaymentGateway
 public interface IPaymentStore
 {
     Task<ApplicationUser?> FindUserAsync(Guid userId, CancellationToken cancellationToken);
-    Task<PaymentTransaction?> FindBySessionAsync(string sessionId, CancellationToken cancellationToken);
+    /// <summary>Finds by the transaction reference first, then by session id.</summary>
+    Task<PaymentTransaction?> FindForWebhookAsync(string? transactionReference, string sessionId, CancellationToken cancellationToken);
     Task<PaymentTransaction?> GetLatestAsync(Guid userId, CancellationToken cancellationToken);
     Task AddAsync(PaymentTransaction payment, CancellationToken cancellationToken);
+    Task<bool> UnmatchedExistsAsync(string sessionId, CancellationToken cancellationToken);
+    Task AddUnmatchedAsync(UnmatchedPayment payment, CancellationToken cancellationToken);
 }
 
 public interface IPremiumAccess
