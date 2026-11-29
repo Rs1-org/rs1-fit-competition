@@ -33,4 +33,6 @@ public class MatchDetailsDto
     public string? StadiumSlug { get; set; }
     public string? HomeSelectionSlug { get; set; }
     public string? AwaySelectionSlug { get; set; }
+    /// <summary>True when a lineup or events exist; home/away team can no longer be changed.</summary>
+    public bool TeamsLocked { get; set; }
 }

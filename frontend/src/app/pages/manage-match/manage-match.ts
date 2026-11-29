@@ -25,7 +25,10 @@ import { InputBox } from '../../shared/components/input-box/input-box';
 import { Button } from '../../shared/components/button/button';
 import { Skeleton } from '../../shared/components/skeleton/skeleton';
 import {
+  ScoreRule,
   futureDateValidator,
+  scoreByStatusValidator,
+  scoreRuleFor,
   scoresValidator,
   teamsDifferValidator,
   toLocalInputValue,
@@ -58,6 +61,9 @@ export class ManageMatch implements OnInit {
   private rounds = inject(RoundService);
   private toast = inject(ToastService);
 
+  // Declared before the form: its score-by-status validator reads it during construction.
+  statusOptions: MatchStatusListDto[] = [];
+
   form = this.fb.nonNullable.group(
     {
       date: ['', Validators.required],
@@ -75,10 +81,15 @@ export class ManageMatch implements OnInit {
       halfHomeScore: this.fb.control<number | null>(null, Validators.min(0)),
       halfAwayScore: this.fb.control<number | null>(null, Validators.min(0)),
     },
-    { validators: [teamsDifferValidator, scoresValidator] },
+    {
+      validators: [
+        teamsDifferValidator,
+        scoresValidator,
+        scoreByStatusValidator((id) => this.statusSlug(id)),
+      ],
+    },
   );
 
-  statusOptions: MatchStatusListDto[] = [];
   stadiumOptions: StadiumListDto[] = [];
   selectionOptions: SelectionOption[] = [];
   competitionOptions: CompetitionListDto[] = [];
@@ -87,6 +98,8 @@ export class ManageMatch implements OnInit {
 
   slug: string | null = null;
   isEditMode = false;
+  /** A lineup or events exist, so the backend refuses a team change; the pickers are disabled. */
+  teamsLocked = false;
   loading = false;
   loadFailed = false;
   saving = false;
@@ -102,13 +115,19 @@ export class ManageMatch implements OnInit {
     this.isEditMode = !!slug;
 
     this.loadOptions((page) => this.statuses.getAll(page, MAX_PAGE_SIZE), (items) => {
-      this.statusOptions = items;
+      // A new match has no score yet, so it cannot start as finished (same rule as the backend).
+      this.statusOptions = this.isEditMode ? items : items.filter((s) => scoreRuleFor(s.slug) !== 'required');
       // A new match starts as Scheduled unless the user already picked a status.
       const scheduled = items.find((s) => s.name.toLowerCase() === 'scheduled');
       if (!this.isEditMode && scheduled && !this.form.controls.statusPublicId.value) {
         this.form.controls.statusPublicId.setValue(scheduled.publicId);
       }
+      this.clearScoreIfNotAllowed();
+      this.form.updateValueAndValidity();
     });
+    this.form.controls.statusPublicId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.clearScoreIfNotAllowed());
     this.loadOptions((page) => this.stadiums.getAll(page, MAX_PAGE_SIZE), (items) => (this.stadiumOptions = items));
     this.loadOptions((page) => this.selections.getAll(page, MAX_PAGE_SIZE), (items) => (this.selectionOptions = items));
     this.loadOptions((page) => this.competitions.getAll(page, MAX_PAGE_SIZE), (items) => (this.competitionOptions = items));
@@ -137,6 +156,25 @@ export class ManageMatch implements OnInit {
           this.error = apiErrorMessage(err, 'Match could not be loaded.');
         },
       });
+  }
+
+  private statusSlug(statusPublicId: string): string | undefined {
+    return this.statusOptions.find((s) => s.publicId === statusPublicId)?.slug;
+  }
+
+  /** Score rule of the picked status: drives whether the score fields are shown and required. */
+  get scoreRule(): ScoreRule {
+    return scoreRuleFor(this.statusSlug(this.form.controls.statusPublicId.value));
+  }
+
+  get showScore(): boolean {
+    return this.isEditMode && this.scoreRule !== 'notAllowed';
+  }
+
+  /** Scheduled/postponed/cancelled matches have no score: the hidden fields are emptied, not sent. */
+  private clearScoreIfNotAllowed(): void {
+    if (this.scoreRule !== 'notAllowed') return;
+    this.form.patchValue({ homeScore: null, awayScore: null, halfHomeScore: null, halfAwayScore: null });
   }
 
   private loadOptions<T>(getPage: (page: number) => Observable<PagedResult<T>>, assign: (items: T[]) => void): void {
@@ -199,6 +237,12 @@ export class ManageMatch implements OnInit {
       halfHomeScore: match.halfHomeScore,
       halfAwayScore: match.halfAwayScore,
     });
+    this.teamsLocked = !!match.teamsLocked;
+    if (this.teamsLocked) {
+      // getRawValue() still sends the current teams, so the backend sees no change.
+      this.form.controls.homeSelectionPublicId.disable();
+      this.form.controls.awaySelectionPublicId.disable();
+    }
     // Triggers the cascade; season and round are applied from the pending values once loaded.
     this.form.controls.competitionPublicId.setValue(match.competitionPublicId ?? '');
   }

@@ -42,6 +42,8 @@ export interface MatchDetailsDto {
   awaySelectionName: string | null;
   awaySelectionAbbreviation?: string | null;
   awaySelectionSlug: string | null;
+  /** True once a lineup or events exist: home/away team can no longer be changed. */
+  teamsLocked?: boolean;
   roundPublicId: string | null;
   roundName: string | null;
   roundSlug: string | null;

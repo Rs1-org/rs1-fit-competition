@@ -21,6 +21,8 @@ public class GetMatchBySlugQueryHandler : IRequestHandler<GetMatchBySlugQuery, M
         var match = await _match.GetBySlugAsync(request.Slug!, cancellationToken)
             ?? throw new KeyNotFoundException($"Match with slug '{request.Slug}' not found.");
 
-        return _mapper.Map<MatchDetailsDto>(match);
+        var dto = _mapper.Map<MatchDetailsDto>(match);
+        dto.TeamsLocked = await _match.HasLineupOrEventsAsync(match.Id, cancellationToken);
+        return dto;
     }
 }

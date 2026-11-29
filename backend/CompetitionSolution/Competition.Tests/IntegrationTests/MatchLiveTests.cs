@@ -86,6 +86,26 @@ public class MatchLiveTests(WebApplicationFactory<Program> factory) : BaseIntegr
     }
 
     [Fact]
+    public async Task ChangingTeams_AfterEventsExist_Returns400_AndDetailsReportTeamsLocked()
+    {
+        var match = await Match(); await Moderator();
+        (await Client.PostAsJsonAsync("/api/events", await Event(match))).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var response = await Client.PutAsJsonAsync($"/api/Match/update/{match.Slug}", new
+        {
+            date = match.Date.ToDateTimeUtc(),
+            statusPublicId = match.Status!.PublicId, stadiumPublicId = match.Stadium!.PublicId,
+            homeSelectionPublicId = match.AwaySelection!.PublicId, awaySelectionPublicId = match.HomeSelection!.PublicId,
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("Teams cannot be changed after a lineup or events");
+        var current = (await Client.GetFromJsonAsync<MatchDetailsDto>($"/api/Match/get/{match.Slug}"))!;
+        current.TeamsLocked.Should().BeTrue();
+        current.HomeSelectionPublicId.Should().Be(match.HomeSelection.PublicId);
+    }
+
+    [Fact]
     public async Task SwitchingSubscription_LeavesOldRoom_AndHubHasNoClientWriteMethod()
     {
         var first = await Match(); var second = await Match(); using var wire = await Connect();

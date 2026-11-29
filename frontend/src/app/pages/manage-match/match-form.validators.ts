@@ -26,6 +26,41 @@ export const scoresValidator: ValidatorFn = (group: AbstractControl): Validation
   return Object.keys(errors).length ? errors : null;
 };
 
+export type ScoreRule = 'notAllowed' | 'optional' | 'required' | 'unknown';
+
+/** Mirrors MatchScoreRules on the backend; takes the seeded status slug ("half-time") or name ("HalfTime"). */
+export function scoreRuleFor(slugOrName: string | null | undefined): ScoreRule {
+  switch ((slugOrName ?? '').replace(/-/g, '').trim().toLowerCase()) {
+    case 'scheduled':
+    case 'postponed':
+    case 'cancelled':
+      return 'notAllowed';
+    case 'live':
+    case 'halftime':
+      return 'optional';
+    case 'finished':
+      return 'required';
+    default:
+      return 'unknown';
+  }
+}
+
+/**
+ * Mirrors UpdateMatchCommandValidator: scheduled/postponed/cancelled have no score,
+ * finished needs the full-time score. `slugOf` maps the picked status PublicId to its slug.
+ */
+export function scoreByStatusValidator(slugOf: (statusPublicId: string) => string | undefined): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const { statusPublicId, homeScore, awayScore, halfHomeScore, halfAwayScore } = group.value;
+    const rule = scoreRuleFor(slugOf(statusPublicId ?? ''));
+    if (rule === 'notAllowed' && [homeScore, awayScore, halfHomeScore, halfAwayScore].some(isSet)) {
+      return { scoreNotAllowed: true };
+    }
+    if (rule === 'required' && (!isSet(homeScore) || !isSet(awayScore))) return { scoreRequired: true };
+    return null;
+  };
+}
+
 /** Mirrors CreateMatchCommandValidator: a new match is scheduled in the future. */
 export const futureDateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   if (!control.value) return null;
