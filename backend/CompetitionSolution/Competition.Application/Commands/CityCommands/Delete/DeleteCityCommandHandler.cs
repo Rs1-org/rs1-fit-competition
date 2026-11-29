@@ -30,6 +30,11 @@ namespace Competition.Application.Commands.CityCommands.Delete
         {
             var city = await _lookup.GetRequiredEntityAsync<City>(request.PublicId, cancellationToken);
 
+            // Block instead of orphaning: a soft delete never fires the FK, so the children would vanish from lists.
+            var linked = await _city.GetLinkedRecordAsync(city.Id, cancellationToken);
+            if (linked != null)
+                throw BusinessRule.Violation(nameof(request.PublicId), $"This city still has {linked}. Delete or move them first.");
+
             await _city.DeleteAsync(city, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

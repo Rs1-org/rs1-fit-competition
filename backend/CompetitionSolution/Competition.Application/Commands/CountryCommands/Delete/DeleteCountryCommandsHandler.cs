@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Competition.Application.DTOs.CountryDto;
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Domain.Entities;
 using MediatR;
@@ -29,6 +30,11 @@ namespace Competition.Application.Commands.CountryCommands.Delete
         public async Task<CountryNameDto>Handle(DeleteCountryCommands request, CancellationToken cancellationToken)
         {
             var country = await _lookup.GetRequiredEntityAsync<Country>(request.PublicId, cancellationToken);
+
+            // Block instead of orphaning: a soft delete never fires the FK, so the children would vanish from lists.
+            var linked = await _country.GetLinkedRecordAsync(country.Id, cancellationToken);
+            if (linked != null)
+                throw BusinessRule.Violation(nameof(request.PublicId), $"This country still has {linked}. Delete or move them first.");
 
             await _country.DeleteAsync(country, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

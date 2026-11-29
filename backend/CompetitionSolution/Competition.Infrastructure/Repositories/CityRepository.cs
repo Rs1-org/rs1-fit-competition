@@ -25,6 +25,14 @@ public class CityRepository : Repository<City>, ICity
         return await _context.Cities.Include(c => c.Country).Where(s => s.CountryId == id).ToListAsync(cancellationToken);
     }
 
+    // Soft delete never fires the FK, so children are checked here; the query filter counts only live rows.
+    public async Task<string?> GetLinkedRecordAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (await _context.Stadiums.AnyAsync(s => s.CityId == id, cancellationToken)) return "stadiums";
+        if (await _context.Clubs.AnyAsync(c => c.CityId == id, cancellationToken)) return "clubs";
+        return null;
+    }
+
     public async Task<City?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
         return await _context.Cities.Include(c => c.GeoData).Include(c => c.Country).FirstOrDefaultAsync(c => c.Slug == slug, cancellationToken);
