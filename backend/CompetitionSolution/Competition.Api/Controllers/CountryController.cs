@@ -1,4 +1,5 @@
-﻿using Competition.Application.Commands.CityCommands.Create;
+﻿using Competition.Application.Helpers;
+using Competition.Application.Commands.CityCommands.Create;
 using Competition.Application.Commands.CountryCommands.Import;
 using Competition.Application.Queries.Country.Export;
 using Competition.Application.Commands.CityCommands.Update;
@@ -26,6 +27,7 @@ namespace Competition.Api.Controllers
 
         [Authorize(Roles = "Admin,Moderator")]
         [HttpPost("create")]
+        [RequestSizeLimit(GalleryRules.MaxPictureRequestBytes)]
         public async Task<IActionResult> CreateCountry([FromForm] CreateCountryCommands request, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(request, cancellationToken);
@@ -42,6 +44,7 @@ namespace Competition.Api.Controllers
 
         [Authorize(Roles = "Admin,Moderator")]
         [HttpPut("update/{slug}")]
+        [RequestSizeLimit(GalleryRules.MaxPictureRequestBytes)]
         public async Task<IActionResult> UpdateCountry(string slug, [FromForm] UpdateCountryCommands request, CancellationToken cancellationToken)
         {
             request.Slug=slug;

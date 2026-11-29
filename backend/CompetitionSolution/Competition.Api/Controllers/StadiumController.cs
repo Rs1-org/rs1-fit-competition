@@ -1,3 +1,4 @@
+using Competition.Application.Helpers;
 using Competition.Application.Commands.StadiumCommands.Create;
 using Competition.Application.Commands.StadiumCommands.Import;
 using Competition.Application.Queries.Stadium.Export;
@@ -24,6 +25,7 @@ public class StadiumController : ControllerBase
 
     [Authorize(Roles = "Admin,Moderator")]
     [HttpPost("createStadium")]
+    [RequestSizeLimit(GalleryRules.MaxPictureRequestBytes)]
     public async Task<IActionResult> CreateStadium([FromForm] CreateStadiumCommand request, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(request, cancellationToken);
@@ -40,6 +42,7 @@ public class StadiumController : ControllerBase
 
     [Authorize(Roles = "Admin,Moderator")]
     [HttpPut("updateStadium/{slug}")]
+    [RequestSizeLimit(GalleryRules.MaxPictureRequestBytes)]
     public async Task<IActionResult> UpdateStadium(string slug, [FromForm] UpdateStadiumCommand request, CancellationToken cancellationToken)
     {
         request.Slug = slug;

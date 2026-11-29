@@ -16,6 +16,7 @@ namespace Competition.Application.Commands.CountryCommands.Validators
         public CreateCountryCommandValidator()
         {
             RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Picture).MustBeValidPicture();
         }
     }
 
@@ -25,6 +26,7 @@ namespace Competition.Application.Commands.CountryCommands.Validators
         {
             RuleFor(x => x.Slug).NotEmpty();
             RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Picture).MustBeValidPicture();
         }
     }
 

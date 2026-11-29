@@ -17,6 +17,7 @@ public class CreateStadiumCommandValidator : AbstractValidator<CreateStadiumComm
         RuleFor(x => x.GeoDescription).NotEmpty().MaximumLength(500);
         RuleFor(x => x.Latitude).InclusiveBetween(-90, 90);
         RuleFor(x => x.Longitude).InclusiveBetween(-180, 180);
+        RuleFor(x => x.Picture).MustBeValidPicture();
     }
 }
 
@@ -32,6 +33,7 @@ public class UpdateStadiumCommandValidator : AbstractValidator<UpdateStadiumComm
         RuleFor(x => x.GeoDescription).NotEmpty().MaximumLength(500);
         RuleFor(x => x.Latitude).InclusiveBetween(-90, 90);
         RuleFor(x => x.Longitude).InclusiveBetween(-180, 180);
+        RuleFor(x => x.Picture).MustBeValidPicture();
     }
 }
 

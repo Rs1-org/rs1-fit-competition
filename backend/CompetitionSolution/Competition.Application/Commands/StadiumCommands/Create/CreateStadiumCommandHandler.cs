@@ -50,11 +50,24 @@ public class CreateStadiumCommandHandler : IRequestHandler<CreateStadiumCommand,
         stadium.CityId = cityId;
         stadium.DateOfConstruction = DateTime.SpecifyKind(stadium.DateOfConstruction, DateTimeKind.Utc);
 
+        string? uploadedPictureUrl = null;
         if (request.Picture != null)
-            stadium.PictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
+        {
+            uploadedPictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
+            stadium.PictureUrl = uploadedPictureUrl;
+        }
 
-        await _stadium.AddAsync(stadium, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _stadium.AddAsync(stadium, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // The stadium was not saved, so the uploaded picture would be an orphaned file.
+            await _imageService.TryDeleteImageAsync(uploadedPictureUrl);
+            throw;
+        }
 
         var created = await _stadium.GetBySlugAsync(stadium.Slug!, cancellationToken);
         return _mapper.Map<StadiumDetailsDto>(created);

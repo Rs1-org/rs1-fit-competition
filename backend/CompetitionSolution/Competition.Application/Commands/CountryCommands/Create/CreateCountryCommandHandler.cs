@@ -42,12 +42,25 @@ namespace Competition.Application.Commands.CountryCommands.Create
                 throw BusinessRule.Violation(nameof(request.Name), $"A country named '{request.Name}' (or a very similar name) already exists.");
 
             // The flag picture is optional; uploaded only once the country can be created.
+            string? uploadedPictureUrl = null;
             if (request.Picture != null)
-                country.PictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
+            {
+                uploadedPictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
+                country.PictureUrl = uploadedPictureUrl;
+            }
 
 
-            await _country.AddAsync(country, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await _country.AddAsync(country, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch
+            {
+                // The country was not saved, so the uploaded flag would be an orphaned file.
+                await _imageService.TryDeleteImageAsync(uploadedPictureUrl);
+                throw;
+            }
 
             return _mapper.Map<CountryNameDto>(country);
         }
