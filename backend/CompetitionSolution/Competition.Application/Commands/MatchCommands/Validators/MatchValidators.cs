@@ -4,13 +4,14 @@ using Competition.Application.Commands.MatchCommands.Import;
 using Competition.Application.Commands.MatchCommands.Update;
 using Competition.Application.Common.ImportExport;
 using Competition.Application.Common.Validation;
+using Competition.Application.Interfaces;
 using FluentValidation;
 
 namespace Competition.Application.Commands.MatchCommands.Validators;
 
 public class CreateMatchCommandValidator : AbstractValidator<CreateMatchCommand>
 {
-    public CreateMatchCommandValidator()
+    public CreateMatchCommandValidator(IMatchStatus statuses)
     {
         // Optional: the handler generates one from the teams and date when it is left empty,
         // and rejects a provided slug that is already taken.
@@ -25,7 +26,11 @@ public class CreateMatchCommandValidator : AbstractValidator<CreateMatchCommand>
             .WithMessage("Match date must be in the future for a new match.");
 
         RuleFor(x => x.StatusPublicId)
-            .MustBeValidPublicId();
+            .MustBeValidPublicId()
+            // A new match has no score, so it cannot start as finished (COMP-162).
+            .MustAsync(async (publicId, ct) =>
+                MatchScoreRules.ForStatus(await statuses.GetSlugByPublicIdAsync(publicId, ct)) != ScoreRule.Required)
+            .WithMessage(MatchScoreRules.FinishedOnCreateMessage);
 
         RuleFor(x => x.StadiumPublicId)
             .MustBeValidPublicId();
@@ -50,7 +55,7 @@ public class CreateMatchCommandValidator : AbstractValidator<CreateMatchCommand>
 
 public class UpdateMatchCommandValidator : AbstractValidator<UpdateMatchCommand>
 {
-    public UpdateMatchCommandValidator()
+    public UpdateMatchCommandValidator(IMatchStatus statuses)
     {
         RuleFor(x => x.Slug)
             .NotEmpty();
@@ -103,6 +108,17 @@ public class UpdateMatchCommandValidator : AbstractValidator<UpdateMatchCommand>
             .Must(x => x.HalfHomeScore.HasValue == x.HalfAwayScore.HasValue)
             .WithMessage("HalfHomeScore and HalfAwayScore must both be set or both be null.");
 
+        // Score tied to status (COMP-162): scheduled/postponed/cancelled → no score,
+        // live/half-time → optional, finished → full-time score required.
+        RuleFor(x => x.HomeScore)
+            .CustomAsync(async (_, context, ct) =>
+            {
+                var x = context.InstanceToValidate;
+                var slug = await statuses.GetSlugByPublicIdAsync(x.StatusPublicId, ct);
+                var error = MatchScoreRules.Check(slug, x.HomeScore, x.AwayScore, x.HalfHomeScore, x.HalfAwayScore);
+                if (error is not null) context.AddFailure(nameof(UpdateMatchCommand.HomeScore), error);
+            });
+
         RuleFor(x => x)
             .Must(x => x.HomeSelectionPublicId != x.AwaySelectionPublicId || x.HomeSelectionPublicId is null)
             .WithMessage("Home and away selection must be different.");
@@ -128,6 +144,14 @@ public class MatchImportRowValidator : AbstractValidator<MatchImportRow>
             .When(x => x.HomeTeam.Length > 0)
             .WithMessage("Home and away team must be different.");
         RuleFor(x => x.FollowersCount).GreaterThanOrEqualTo(0);
+        // Same score/status rule as UpdateMatchCommandValidator, here by status name (COMP-162).
+        RuleFor(x => x.HomeScore)
+            .Custom((_, context) =>
+            {
+                var x = context.InstanceToValidate;
+                var error = MatchScoreRules.Check(x.Status, x.HomeScore, x.AwayScore, x.HalfHomeScore, x.HalfAwayScore);
+                if (error is not null) context.AddFailure(nameof(MatchImportRow.HomeScore), error);
+            });
         RuleFor(x => x.HomeScore).GreaterThanOrEqualTo(0).When(x => x.HomeScore.HasValue);
         RuleFor(x => x.AwayScore).GreaterThanOrEqualTo(0).When(x => x.AwayScore.HasValue);
         RuleFor(x => x.HalfHomeScore).GreaterThanOrEqualTo(0).When(x => x.HalfHomeScore.HasValue);

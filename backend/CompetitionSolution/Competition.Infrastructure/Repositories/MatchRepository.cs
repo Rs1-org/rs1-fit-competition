@@ -29,6 +29,10 @@ public class MatchRepository : Repository<Match>, IMatch
                     .ThenInclude(s => s!.Competition)
             .FirstOrDefaultAsync(m => m.Slug == slug, cancellationToken);
 
+    public async Task<bool> HasLineupOrEventsAsync(Guid matchId, CancellationToken cancellationToken = default) =>
+        await _context.Lineups.AnyAsync(l => l.MatchId == matchId, cancellationToken)
+        || await _context.Events.AnyAsync(e => e.MatchId == matchId, cancellationToken);
+
     public async Task<Match?> GetByIdWithNavAsync(Guid id, CancellationToken cancellationToken = default) =>
         await _context.Matches
             .Include(m => m.Status)

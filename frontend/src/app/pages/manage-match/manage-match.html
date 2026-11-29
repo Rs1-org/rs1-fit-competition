@@ -67,6 +67,9 @@
       @if (form.hasError('sameTeams')) {
         <p class="field-error">Home and away team must be different.</p>
       }
+      @if (teamsLocked) {
+        <p class="field-hint">Teams are locked because this match already has a lineup or events.</p>
+      }
     </div>
 
     <fieldset>
@@ -106,9 +109,9 @@
     <app-input-box label="Followers" type="number" [control]="form.controls.followersCount" />
     <app-input-box label="Postponed" type="checkbox" [control]="form.controls.isPostponed" />
 
-    @if (isEditMode) {
+    @if (showScore) {
       <fieldset>
-        <legend>Score</legend>
+        <legend>{{ scoreRule === 'required' ? 'Score (required)' : 'Score (optional)' }}</legend>
         <div class="score-grid">
           <app-input-box label="Home (full time)" type="number" [control]="form.controls.homeScore" />
           <app-input-box label="Away (full time)" type="number" [control]="form.controls.awayScore" />
@@ -123,6 +126,9 @@
         }
         @if (form.hasError('halfAboveFull')) {
           <p class="field-error">A half-time score cannot be higher than the full-time score.</p>
+        }
+        @if (form.hasError('scoreRequired') && (form.touched || form.controls.homeScore.touched)) {
+          <p class="field-error">A finished match needs a full-time score.</p>
         }
       </fieldset>
     }

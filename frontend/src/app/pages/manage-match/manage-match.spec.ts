@@ -32,7 +32,16 @@ function render(params: Record<string, string>, query: Record<string, string>, m
       { provide: ToastService, useValue: toast },
       {
         provide: MatchStatusService,
-        useValue: { getAll: () => of(page([{ publicId: 'live', name: 'Live' }, { publicId: 'sched', name: 'Scheduled' }])) },
+        useValue: {
+          getAll: () =>
+            of(
+              page([
+                { publicId: 'live', name: 'Live', slug: 'live' },
+                { publicId: 'sched', name: 'Scheduled', slug: 'scheduled' },
+                { publicId: 'fin', name: 'Finished', slug: 'finished' },
+              ]),
+            ),
+        },
       },
       { provide: StadiumService, useValue: empty },
       { provide: SelectionService, useValue: empty },
@@ -84,5 +93,66 @@ describe('ManageMatch', () => {
 
     expect(component.isEditMode).toBe(true);
     expect(component.form.controls.statusPublicId.value).toBe('');
+  });
+
+  // COMP-162: teams lock once a lineup or events exist; the score follows the status.
+  const edited = (overrides: object = {}) => ({
+    slug: 'derby',
+    date: '2026-12-01T18:00:00Z',
+    statusPublicId: 'live',
+    stadiumPublicId: 'st1',
+    homeSelectionPublicId: 'home',
+    awaySelectionPublicId: 'away',
+    followersCount: 0,
+    isPostponed: false,
+    homeScore: 1,
+    awayScore: 0,
+    halfHomeScore: null,
+    halfAwayScore: null,
+    competitionPublicId: null,
+    seasonPublicId: null,
+    roundPublicId: null,
+    ...overrides,
+  });
+
+  it('does not offer Finished for a new match', () => {
+    const component = render({}, {});
+
+    expect(component.statusOptions.map((s) => s.publicId)).toEqual(['live', 'sched']);
+  });
+
+  it('disables the team pickers when the match has a lineup or events and still sends the teams', () => {
+    const update = vi.fn(() => of({ slug: 'derby' }));
+    const component = render({ slug: 'derby' }, {}, { getBySlug: () => of(edited({ teamsLocked: true })), update }, { success: vi.fn() });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(component.teamsLocked).toBe(true);
+    expect(component.form.controls.homeSelectionPublicId.disabled).toBe(true);
+    expect(component.form.controls.awaySelectionPublicId.disabled).toBe(true);
+
+    component.save();
+
+    expect(update).toHaveBeenCalledWith('derby', expect.objectContaining({ homeSelectionPublicId: 'home', awaySelectionPublicId: 'away' }));
+  });
+
+  it('keeps the team pickers enabled without a lineup or events', () => {
+    const component = render({ slug: 'derby' }, {}, { getBySlug: () => of(edited()) });
+
+    expect(component.form.controls.homeSelectionPublicId.enabled).toBe(true);
+  });
+
+  it('hides and clears the score for a scheduled match and requires it for a finished one', () => {
+    const component = render({ slug: 'derby' }, {}, { getBySlug: () => of(edited()) });
+    expect(component.showScore).toBe(true);
+
+    component.form.controls.statusPublicId.setValue('sched');
+    expect(component.showScore).toBe(false);
+    expect(component.form.controls.homeScore.value).toBeNull();
+    expect(component.form.valid).toBe(true);
+
+    component.form.controls.statusPublicId.setValue('fin');
+    expect(component.showScore).toBe(true);
+    expect(component.scoreRule).toBe('required');
+    expect(component.form.hasError('scoreRequired')).toBe(true);
   });
 });

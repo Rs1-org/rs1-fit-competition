@@ -1,5 +1,12 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import { futureDateValidator, scoresValidator, teamsDifferValidator, toLocalInputValue } from './match-form.validators';
+import {
+  futureDateValidator,
+  scoreByStatusValidator,
+  scoreRuleFor,
+  scoresValidator,
+  teamsDifferValidator,
+  toLocalInputValue,
+} from './match-form.validators';
 
 const scores = (homeScore: number | null, awayScore: number | null, halfHomeScore: number | null, halfAwayScore: number | null) =>
   new FormGroup({
@@ -16,6 +23,41 @@ describe('match form validators (mirror the backend rules)', () => {
     expect(teamsDifferValidator(group('a', 'a'))).toEqual({ sameTeams: true });
     expect(teamsDifferValidator(group('a', 'b'))).toBeNull();
     expect(teamsDifferValidator(group('', ''))).toBeNull();
+  });
+
+  it('maps seeded status slugs and names to the score rule', () => {
+    expect(scoreRuleFor('scheduled')).toBe('notAllowed');
+    expect(scoreRuleFor('Postponed')).toBe('notAllowed');
+    expect(scoreRuleFor('cancelled')).toBe('notAllowed');
+    expect(scoreRuleFor('live')).toBe('optional');
+    expect(scoreRuleFor('half-time')).toBe('optional');
+    expect(scoreRuleFor('HalfTime')).toBe('optional');
+    expect(scoreRuleFor('finished')).toBe('required');
+    expect(scoreRuleFor(undefined)).toBe('unknown');
+  });
+
+  it('ties the score to the status like UpdateMatchCommandValidator', () => {
+    const slugs: Record<string, string> = { s: 'scheduled', l: 'live', h: 'half-time', f: 'finished', c: 'cancelled' };
+    const validator = scoreByStatusValidator((id) => slugs[id]);
+    const group = (status: string, home: number | null, away: number | null, halfHome: number | null = null) =>
+      new FormGroup({
+        statusPublicId: new FormControl(status),
+        homeScore: new FormControl(home),
+        awayScore: new FormControl(away),
+        halfHomeScore: new FormControl(halfHome),
+        halfAwayScore: new FormControl<number | null>(halfHome === null ? null : 0),
+      });
+
+    expect(validator(group('s', 1, 0))).toEqual({ scoreNotAllowed: true });
+    expect(validator(group('c', null, null, 0))).toEqual({ scoreNotAllowed: true });
+    expect(validator(group('s', null, null))).toBeNull();
+    expect(validator(group('l', 1, 0))).toBeNull();
+    expect(validator(group('h', null, null))).toBeNull();
+    expect(validator(group('f', null, null))).toEqual({ scoreRequired: true });
+    expect(validator(group('f', null, null, 1))).toEqual({ scoreRequired: true });
+    expect(validator(group('f', 0, 0))).toBeNull();
+    // Status options not loaded yet: no rule, the backend still checks.
+    expect(validator(group('unknown', 1, 0))).toBeNull();
   });
 
   it('requires score pairs and keeps half-time within full time', () => {

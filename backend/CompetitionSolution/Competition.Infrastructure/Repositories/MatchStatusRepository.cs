@@ -20,4 +20,12 @@ public class MatchStatusRepository : Repository<MatchStatus>, IMatchStatus
             .OrderBy(s => s.SortOrder)
             .ThenBy(s => s.Name)
             .ToPagedResultAsync(page, pageSize, cancellationToken);
+
+    public async Task<string?> GetSlugByPublicIdAsync(string? publicId, CancellationToken cancellationToken = default) =>
+        string.IsNullOrWhiteSpace(publicId)
+            ? null
+            : await _context.MatchStatuses.AsNoTracking()
+                .Where(s => s.PublicId == publicId)
+                .Select(s => s.Slug)
+                .FirstOrDefaultAsync(cancellationToken);
 }

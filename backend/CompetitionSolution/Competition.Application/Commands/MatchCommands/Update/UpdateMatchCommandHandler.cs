@@ -1,5 +1,6 @@
 using AutoMapper;
 using Competition.Application.DTOs.MatchDto;
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Domain.Entities;
 using Competition.Domain.Entities.CompetitionEntities;
@@ -12,6 +13,8 @@ namespace Competition.Application.Commands.MatchCommands.Update;
 
 public class UpdateMatchCommandHandler : IRequestHandler<UpdateMatchCommand, MatchDetailsDto>
 {
+    public const string TeamsLockedMessage = "Teams cannot be changed after a lineup or events have been added to this match.";
+
     private readonly IMatch _match;
     private readonly IPublicIdLookup _lookup;
     private readonly IUnitOfWork _unitOfWork;
@@ -39,6 +42,12 @@ public class UpdateMatchCommandHandler : IRequestHandler<UpdateMatchCommand, Mat
         var awaySelectionId = await _lookup.GetOptionalIdAsync<Selection>(request.AwaySelectionPublicId, cancellationToken);
         var roundId = await _lookup.GetOptionalIdAsync<Round>(request.RoundPublicId, cancellationToken);
 
+        // Lineups and events belong to the selections that play; swapping a team would leave them on the wrong side.
+        var teamsLocked = await _match.HasLineupOrEventsAsync(match.Id, cancellationToken);
+        var teamsChanged = match.HomeSelectionId != homeSelectionId || match.AwaySelectionId != awaySelectionId;
+        if (teamsChanged && teamsLocked)
+            throw BusinessRule.Violation(nameof(request.HomeSelectionPublicId), TeamsLockedMessage);
+
         match.Date = Instant.FromDateTimeUtc(DateTime.SpecifyKind(request.Date, DateTimeKind.Utc));
         match.FollowersCount = request.FollowersCount;
         match.HomeScore = request.HomeScore;
@@ -57,6 +66,8 @@ public class UpdateMatchCommandHandler : IRequestHandler<UpdateMatchCommand, Mat
         await _publisher.Publish(new MatchChangedNotification(match.PublicId, "match"), cancellationToken);
 
         var updated = await _match.GetBySlugAsync(match.Slug!, cancellationToken);
-        return _mapper.Map<MatchDetailsDto>(updated);
+        var dto = _mapper.Map<MatchDetailsDto>(updated);
+        dto.TeamsLocked = teamsLocked;
+        return dto;
     }
 }
