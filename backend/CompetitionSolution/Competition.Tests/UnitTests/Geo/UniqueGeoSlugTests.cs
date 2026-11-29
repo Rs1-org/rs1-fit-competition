@@ -126,7 +126,7 @@ public class UniqueGeoSlugTests : BaseUnitTest
         var city = new CityEntity { Id = Guid.NewGuid(), Name = "Mostar", Slug = "mostar", CountryId = Guid.Empty, GeoDataId = Guid.Empty };
         _cities.Setup(c => c.GetBySlugAsync("mostar", It.IsAny<CancellationToken>())).ReturnsAsync(city);
         _cities.Setup(c => c.SlugExistsAsync("sarajevo", city.Id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var handler = new UpdateCityCommandHandler(Mapper, _cities.Object, _unitOfWork.Object);
+        var handler = new UpdateCityCommandHandler(Mapper, _cities.Object, _unitOfWork.Object, new AlwaysFoundLookup());
 
         var act = () => handler.Handle(new UpdateCityCommands { Slug = "mostar", Name = "Sarajevo" }, CancellationToken.None);
 
@@ -141,7 +141,7 @@ public class UniqueGeoSlugTests : BaseUnitTest
         var city = new CityEntity { Id = Guid.NewGuid(), Name = "Mostar", Slug = "mostar", CountryId = Guid.Empty, GeoDataId = Guid.Empty };
         _cities.Setup(c => c.GetBySlugAsync("mostar", It.IsAny<CancellationToken>())).ReturnsAsync(city);
         MapperMock.Setup(m => m.Map<CityNameDto>(It.IsAny<CityEntity>())).Returns(new CityNameDto { Name = "Mostar" });
-        var handler = new UpdateCityCommandHandler(Mapper, _cities.Object, _unitOfWork.Object);
+        var handler = new UpdateCityCommandHandler(Mapper, _cities.Object, _unitOfWork.Object, new AlwaysFoundLookup());
 
         await handler.Handle(new UpdateCityCommands { Slug = "mostar", Name = "Mostar", Population = 100000 }, CancellationToken.None);
 

@@ -2,6 +2,8 @@
 using Competition.Application.Commands.CityCommands.Delete;
 using Competition.Application.Commands.CityCommands.Update;
 using Competition.Application.Common.Validation;
+using Competition.Application.Interfaces;
+using Competition.Domain.Entities;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
@@ -26,11 +28,14 @@ namespace Competition.Application.Commands.CityCommands.Validators
 
     public class UpdateCityCommandValidator : AbstractValidator<UpdateCityCommands>
     {
-        public UpdateCityCommandValidator()
+        public UpdateCityCommandValidator(IPublicIdLookup lookup)
         {
             RuleFor(x => x.Slug).NotEmpty();
             RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
             RuleFor(x => x.Population).GreaterThan(0);
+            RuleFor(x => x.CountryPublicId)
+                .NotEmpty()
+                .MustReferenceExisting<UpdateCityCommands, Country>(lookup);
             RuleFor(x => x.Latitude).InclusiveBetween(-90, 90);
             RuleFor(x => x.Longitude).InclusiveBetween(-180, 180);
         }
