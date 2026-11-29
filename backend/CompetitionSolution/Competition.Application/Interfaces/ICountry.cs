@@ -11,6 +11,8 @@ namespace Competition.Application.Interfaces
     public interface ICountry : IRepository<Country>
     {
         Task<Country?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);
+        /// <summary>True when a live country other than <paramref name="excludeId"/> already uses the slug.</summary>
+        Task<bool> SlugExistsAsync(string slug, Guid? excludeId, CancellationToken cancellationToken = default);
         Task<PagedResult<Country>> GetPagedFilteredAsync(CountryListFilter filter, int page, int pageSize, CancellationToken cancellationToken = default);
         /// <summary>Filtered + sorted, unpaged (export), capped at <paramref name="maxRows"/>.</summary>
         Task<List<Country>> GetFilteredListAsync(CountryListFilter filter, int maxRows, CancellationToken cancellationToken = default);

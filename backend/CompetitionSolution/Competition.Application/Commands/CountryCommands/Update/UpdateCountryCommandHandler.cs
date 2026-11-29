@@ -37,9 +37,12 @@ namespace Competition.Application.Commands.CountryCommands.Update
             if (country == null)
                 throw new KeyNotFoundException($"Couldn't find any country with {request.Slug}");
 
-            country.Name = request.Name;
+            var slug = SlugHelper.GenerateSlug(request.Name!);
+            if (await _country.SlugExistsAsync(slug, country.Id, cancellationToken))
+                throw BusinessRule.Violation(nameof(request.Name), $"A country named '{request.Name}' (or a very similar name) already exists.");
 
-            country.Slug = SlugHelper.GenerateSlug(request.Name!);
+            country.Name = request.Name;
+            country.Slug = slug;
 
             string? replacedPictureUrl = null;
             string? uploadedPictureUrl = null;

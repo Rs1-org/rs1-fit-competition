@@ -86,6 +86,20 @@ public class ExceptionMiddleware
                 response = new { message = "Another change was saved first. Reload and try again." };
                 break;
 
+            // The handlers check the slug first; this only fires when two saves with the same name race.
+            case Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Npgsql.PostgresException
+                { SqlState: "23505", ConstraintName: "IX_Countries_Slug" or "IX_Cities_Slug" or "IX_Stadiums_Slug" } }:
+                status = HttpStatusCode.Conflict;
+                response = new
+                {
+                    message = "A record with this name (or a very similar name) already exists.",
+                    errors = new[]
+                    {
+                        new { propertyName = "Name", errorMessage = "A record with this name (or a very similar name) already exists." }
+                    }
+                };
+                break;
+
             default:
                 status = HttpStatusCode.InternalServerError;
                 response = _env.IsDevelopment()

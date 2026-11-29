@@ -24,6 +24,12 @@ public class StadiumRepository : Repository<Stadium>, IStadium
             .FirstOrDefaultAsync(s => s.Slug == slug, cancellationToken);
     }
 
+    // The soft-delete query filter skips deleted rows, the same rows the unique index ignores.
+    public async Task<bool> SlugExistsAsync(string slug, Guid? excludeId, CancellationToken cancellationToken = default) =>
+        await _context.Stadiums.AnyAsync(
+            s => s.Slug == slug && (!excludeId.HasValue || s.Id != excludeId.Value),
+            cancellationToken);
+
     public override async Task<IEnumerable<Stadium>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Stadiums
