@@ -20,5 +20,6 @@ namespace Competition.Application.Commands.CityCommands.Update
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public string? Description { get; set; }
+        public string CountryPublicId { get; set; } = string.Empty;
     }
 }

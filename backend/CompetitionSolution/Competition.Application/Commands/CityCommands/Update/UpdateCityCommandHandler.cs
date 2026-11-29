@@ -2,6 +2,7 @@
 using Competition.Application.DTOs.CityDto;
 using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
+using Competition.Domain.Entities;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -16,12 +17,14 @@ namespace Competition.Application.Commands.CityCommands.Update
         private readonly IMapper _mapper;
         private readonly ICity _city;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IPublicIdLookup _lookup;
 
-        public UpdateCityCommandHandler(IMapper mapper, ICity city, IUnitOfWork unitOfWork)
+        public UpdateCityCommandHandler(IMapper mapper, ICity city, IUnitOfWork unitOfWork, IPublicIdLookup lookup)
         {
             _mapper = mapper;
             _city = city;
             _unitOfWork = unitOfWork;
+            _lookup = lookup;
         }
 
         public async Task<CityNameDto>Handle(UpdateCityCommands request, CancellationToken cancellationToken)
@@ -40,6 +43,8 @@ namespace Competition.Application.Commands.CityCommands.Update
             city.Slug = slug;
             city.Population = request.Population;
             city.IsCapital = request.IsCapital;
+            // Set only the FK: nulling the loaded Country navigation makes EF treat it as severing the required relationship.
+            city.CountryId = await _lookup.GetRequiredIdAsync<Country>(request.CountryPublicId, cancellationToken);
 
             if (city.GeoData != null)
             {
