@@ -45,17 +45,6 @@ public class UploadGalleryImageCommandValidator : AbstractValidator<UploadGaller
 
         RuleFor(x => x.PublicId).MustBeValidPublicId();
 
-        RuleFor(x => x.Picture).Custom((file, context) =>
-        {
-            try
-            {
-                GalleryRules.EnsurePicture(file);
-            }
-            catch (ValidationException exception)
-            {
-                foreach (var failure in exception.Errors)
-                    context.AddFailure(failure);
-            }
-        });
+        RuleFor(x => x.Picture).MustBeValidPicture(required: true);
     }
 }

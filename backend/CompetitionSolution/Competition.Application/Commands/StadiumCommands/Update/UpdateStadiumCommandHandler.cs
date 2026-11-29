@@ -48,13 +48,6 @@ public class UpdateStadiumCommandHandler : IRequestHandler<UpdateStadiumCommand,
         stadium.CityId = await _lookup.GetRequiredIdAsync<City>(request.CityPublicId, cancellationToken);
         stadium.Slug = slug;
 
-        string? replacedPictureUrl = null;
-        if (request.Picture != null)
-        {
-            replacedPictureUrl = stadium.PictureUrl;
-            stadium.PictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
-        }
-
         if (stadium.GeoData != null)
         {
             stadium.GeoData.Latitude = request.Latitude;
@@ -62,21 +55,29 @@ public class UpdateStadiumCommandHandler : IRequestHandler<UpdateStadiumCommand,
             stadium.GeoData.Description = request.GeoDescription;
         }
 
-        await _stadium.UpdateAsync(stadium, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        string? replacedPictureUrl = null;
+        string? uploadedPictureUrl = null;
+        if (request.Picture != null)
+        {
+            replacedPictureUrl = stadium.PictureUrl;
+            uploadedPictureUrl = await _imageService.UploadImageAsync(request.Picture, cancellationToken);
+            stadium.PictureUrl = uploadedPictureUrl;
+        }
+
+        try
+        {
+            await _stadium.UpdateAsync(stadium, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // The new picture was never saved to the stadium, so remove it before reporting the failure.
+            await _imageService.TryDeleteImageAsync(uploadedPictureUrl);
+            throw;
+        }
 
         // Remove the old picture only once the new one is saved, so a failed update never loses the current image.
-        if (!string.IsNullOrEmpty(replacedPictureUrl))
-        {
-            try
-            {
-                await _imageService.DeleteImageAsync(replacedPictureUrl, cancellationToken);
-            }
-            catch (Exception)
-            {
-                // The update is already saved; an orphaned blob is better than reporting a failed update.
-            }
-        }
+        await _imageService.TryDeleteImageAsync(replacedPictureUrl);
 
         // Reload so the response carries the new city's name and PublicId.
         var updated = await _stadium.GetBySlugAsync(stadium.Slug!, cancellationToken);

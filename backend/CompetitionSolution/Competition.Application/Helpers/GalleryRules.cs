@@ -15,6 +15,9 @@ public static class GalleryRules
 
     public const long MaxBytes = 8 * 1024 * 1024;
 
+    /// <summary>Request limit for endpoints that take one picture plus a few form fields.</summary>
+    public const long MaxPictureRequestBytes = MaxBytes + 64 * 1024;
+
     public static bool IsPerson(string kind) =>
         kind is Player or Referee or Manager;
 
