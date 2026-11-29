@@ -1,3 +1,4 @@
+using Competition.Application.Helpers;
 using Competition.Application.Interfaces;
 using Competition.Domain.Entities.MatchEntities;
 using MediatR;
@@ -22,6 +23,11 @@ public class DeleteStadiumCommandHandler : IRequestHandler<DeleteStadiumCommand,
     public async Task<bool> Handle(DeleteStadiumCommand request, CancellationToken cancellationToken)
     {
         var stadium = await _lookup.GetRequiredEntityAsync<Stadium>(request.PublicId, cancellationToken);
+
+        // Block instead of orphaning: a soft delete never fires the FK, so the matches would vanish from lists.
+        var linked = await _stadium.GetLinkedRecordAsync(stadium.Id, cancellationToken);
+        if (linked != null)
+            throw BusinessRule.Violation(nameof(request.PublicId), $"This stadium still has {linked}. Delete or move them first.");
 
         await _stadium.DeleteAsync(stadium, cancellationToken);
 

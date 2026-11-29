@@ -15,6 +15,15 @@ public class StadiumRepository : Repository<Stadium>, IStadium
         _context = context;
     }
 
+    // Soft delete never fires the FK, so children are checked here; the query filter counts only live rows.
+    public async Task<string?> GetLinkedRecordAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (await _context.Matches.AnyAsync(m => m.StadiumId == id, cancellationToken)) return "matches";
+        if (await _context.Clubs.AnyAsync(c => c.StadiumId == id, cancellationToken)) return "clubs";
+        if (await _context.Selections.AnyAsync(s => s.HomeStadiumId == id, cancellationToken)) return "selections";
+        return null;
+    }
+
     public async Task<Stadium?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
         return await _context.Stadiums

@@ -16,5 +16,7 @@ namespace Competition.Application.Interfaces
         Task<PagedResult<Country>> GetPagedFilteredAsync(CountryListFilter filter, int page, int pageSize, CancellationToken cancellationToken = default);
         /// <summary>Filtered + sorted, unpaged (export), capped at <paramref name="maxRows"/>.</summary>
         Task<List<Country>> GetFilteredListAsync(CountryListFilter filter, int maxRows, CancellationToken cancellationToken = default);
+        /// <summary>Plural name of the first kind of live record that still references this country (cities, competitions, selections), or null when nothing does.</summary>
+        Task<string?> GetLinkedRecordAsync(Guid id, CancellationToken cancellationToken = default);
     }
 }
