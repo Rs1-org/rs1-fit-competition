@@ -137,7 +137,7 @@ export class Home {
   readonly played = computed(() => this.rounds().reduce((sum, round) => sum + round.matches, 0));
   readonly goals = computed(() => this.rounds().reduce((sum, round) => sum + round.goals, 0));
   readonly topFive = computed(() => (this.charts()?.teamResults ?? []).slice(0, 5));
-  readonly goalLabels = computed(() => this.rounds().map((round) => round.roundName));
+  readonly goalLabels = computed(() => this.rounds().map((round) => round.label));
   readonly goalSeries = computed((): ChartSeries[] => [{
     label: 'Goals',
     data: this.rounds().map((round) => round.goals),

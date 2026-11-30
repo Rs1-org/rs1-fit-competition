@@ -17,7 +17,12 @@ export const statisticMetrics = [
   { key: 'totalYellowCards', label: 'Yellow cards' }, { key: 'totalRedCards', label: 'Red cards' },
   { key: 'bigChances', label: 'Big chances' },
 ] as const;
-export interface RoundGoals { roundNumber: number; roundName: string; matches: number; goals: number; }
+export interface RoundGoals {
+  roundNumber: number; roundName: string; matches: number; goals: number;
+  seasonName: string | null; competitionName: string | null;
+  /** Season-aware chart label, e.g. "2025/26 · R5". */
+  label: string;
+}
 export interface TeamResults { selectionPublicId: string; selectionName: string; played: number; wins: number; draws: number;
   losses: number; goalsFor: number; goalsAgainst: number; points: number; }
 export interface TeamShots { selectionPublicId: string; selectionName: string; matches: number; averageShots: number;

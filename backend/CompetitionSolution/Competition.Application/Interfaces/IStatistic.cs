@@ -12,7 +12,9 @@ public record ChartFilter(string? CompetitionPublicId, string? SeasonPublicId);
 /// <summary>One finished match with both scores set, flattened for chart aggregation.</summary>
 public record ChartMatchRow(int? RoundNumber, string? RoundName,
     string HomePublicId, string HomeName, int HomeScore,
-    string AwayPublicId, string AwayName, int AwayScore);
+    string AwayPublicId, string AwayName, int AwayScore,
+    string? SeasonPublicId = null, string? SeasonName = null, LocalDate? SeasonStart = null,
+    string? CompetitionPublicId = null, string? CompetitionName = null);
 
 public record ChartTeamShotRow(string SelectionPublicId, string SelectionName,
     int TotalShots, int ShotsOnTarget, int Possession);

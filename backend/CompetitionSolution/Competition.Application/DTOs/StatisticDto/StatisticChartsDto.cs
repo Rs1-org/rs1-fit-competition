@@ -1,6 +1,8 @@
 namespace Competition.Application.DTOs.StatisticDto;
 
-public record RoundGoalsDto(int RoundNumber, string RoundName, int Matches, int Goals);
+/// <summary>Goals in one round of one season; Label tells rounds of different seasons/competitions apart.</summary>
+public record RoundGoalsDto(int RoundNumber, string RoundName, int Matches, int Goals,
+    string? SeasonName, string? CompetitionName, string Label);
 
 public record TeamResultsDto(string SelectionPublicId, string SelectionName,
     int Played, int Wins, int Draws, int Losses, int GoalsFor, int GoalsAgainst, int Points);
