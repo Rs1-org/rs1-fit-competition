@@ -3,6 +3,7 @@ using Competition.Application.Queries.Statistics;
 using Competition.Domain.Entities;
 using Competition.Domain.Entities.CompetitionEntities;
 using Competition.Domain.Entities.MatchEntities;
+using Competition.Domain.Entities.Person;
 using Competition.Infrastructure.Data;
 using Competition.Infrastructure.Repositories;
 using FluentAssertions;
@@ -27,6 +28,35 @@ public class StatisticChartsTests
         ]);
 
         result.Select(x => (x.RoundNumber, x.Matches, x.Goals)).Should().Equal((1, 2, 7), (2, 1, 2));
+    }
+
+    private static ChartMatchRow SeasonRow(int round, int goals, string season, int startYear, string competition = "League") =>
+        new(round, $"Round {round}", "A", "A", goals, "B", "B", 0,
+            $"{competition}-{season}", season, new NodaTime.LocalDate(startYear, 8, 1), competition, competition);
+
+    [Fact]
+    public void GoalsPerRound_KeepsSameRoundOfDifferentSeasonsApart_WithSeasonLabels()
+    {
+        var result = GetStatisticChartsQueryHandler.GoalsPerRound(
+        [
+            SeasonRow(1, 3, "2025/26", 2025), SeasonRow(1, 2, "2024/25", 2024), SeasonRow(2, 1, "2024/25", 2024),
+            SeasonRow(1, 1, "2025/26", 2025),
+        ]);
+
+        result.Select(x => (x.Label, x.Matches, x.Goals)).Should().Equal(
+            ("2024/25 · R1", 1, 2), ("2024/25 · R2", 1, 1), ("2025/26 · R1", 2, 4));
+        result.Should().OnlyContain(x => x.CompetitionName == "League");
+    }
+
+    [Fact]
+    public void GoalsPerRound_AddsCompetitionToLabel_WhenRoundsComeFromSeveralCompetitions()
+    {
+        var result = GetStatisticChartsQueryHandler.GoalsPerRound(
+        [
+            SeasonRow(1, 2, "2025/26", 2025, "Premier"), SeasonRow(1, 1, "2025/26", 2025, "Cup"),
+        ]);
+
+        result.Select(x => x.Label).Should().Equal("Cup · 2025/26 · R1", "Premier · 2025/26 · R1");
     }
 
     [Fact]
@@ -150,8 +180,41 @@ public class StatisticChartsTests
         var shots = await repo.GetChartTeamShotsAsync(filter);
 
         matches.Should().ContainSingle().Which.Should().Be(
-            new ChartMatchRow(1, "Round 1", home.PublicId, "Home", 2, away.PublicId, "Away", 1));
+            new ChartMatchRow(1, "Round 1", home.PublicId, "Home", 2, away.PublicId, "Away", 1,
+                season.PublicId, "2025/26", season.StartDate, competition.PublicId, "League"));
         shots.Should().ContainSingle().Which.TotalShots.Should().Be(9);
         (await repo.GetChartMatchesAsync(new ChartFilter(null, null))).Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task PlayerStats_CountInMatchPenalties_ButNotShootoutPenalties()
+    {
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase($"PlayerStats_{Guid.NewGuid()}").Options);
+        var match = new Match
+        {
+            Slug = "final", Status = new MatchStatus { Name = "Finished", Slug = "finished" },
+            HomeSelection = new Selection { Name = "Home", Abbreviation = "HOM" },
+            AwaySelection = new Selection { Name = "Away", Abbreviation = "AWA" }, HomeScore = 1, AwayScore = 1,
+        };
+        var inMatch = new Player { FirstName = "In", LastName = "Match", Picture = [] };
+        var shootoutOnly = new Player { FirstName = "Shootout", LastName = "Only", Picture = [] };
+        var penalty = new EventType { Code = StatisticRepository.PenaltyCode, Name = "Penalty scored" };
+        var yellow = new EventType { Code = StatisticRepository.YellowCardCode, Name = "Yellow card" };
+        var secondHalf = new MatchPart { Code = "second-half", Name = "2nd half" };
+        var shootout = new MatchPart { Code = StatisticRepository.ShootoutPartCode, Name = "Penalties" };
+        Event New(Player player, EventType type, MatchPart part, int minute) => new()
+        {
+            Match = match, Selection = match.HomeSelection!, Player = player, EventType = type, MatchPart = part, Minute = minute,
+        };
+        db.Events.AddRange(New(inMatch, penalty, secondHalf, 70), New(inMatch, penalty, shootout, 120),
+            New(shootoutOnly, penalty, shootout, 120), New(shootoutOnly, yellow, secondHalf, 80));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var page = await new StatisticRepository(db).GetPlayerStatsAsync(null, new ChartFilter(null, null), 1, 10);
+
+        page.Items.Single(x => x.PlayerPublicId == inMatch.PublicId).Goals.Should().Be(1);
+        page.Items.Single(x => x.PlayerPublicId == shootoutOnly.PublicId).Goals.Should().Be(0);
     }
 }

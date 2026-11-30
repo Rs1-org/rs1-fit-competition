@@ -39,12 +39,18 @@ public class StatisticRepository : Repository<Statistic>, IStatistic
         return query;
     }
 
+    // Season and competition travel with each row so charts can keep rounds of different seasons apart.
+    private static readonly System.Linq.Expressions.Expression<Func<Match, ChartMatchRow>> ToChartRow = x => new ChartMatchRow(
+        x.Round != null ? x.Round.Number : null, x.Round != null ? x.Round.Name : null,
+        x.HomeSelection!.PublicId, x.HomeSelection.Name, x.HomeScore!.Value,
+        x.AwaySelection!.PublicId, x.AwaySelection.Name, x.AwayScore!.Value,
+        x.Round != null ? x.Round.Season!.PublicId : null, x.Round != null ? x.Round.Season!.Name : null,
+        x.Round != null ? x.Round.Season!.StartDate : null,
+        x.Round != null ? x.Round.Season!.Competition!.PublicId : null, x.Round != null ? x.Round.Season!.Competition!.Name : null);
+
     public async Task<IReadOnlyList<ChartMatchRow>> GetChartMatchesAsync(ChartFilter filter,
         CancellationToken cancellationToken = default) =>
-        await FinishedMatches(filter).Select(x => new ChartMatchRow(
-                x.Round != null ? x.Round.Number : null, x.Round != null ? x.Round.Name : null,
-                x.HomeSelection!.PublicId, x.HomeSelection.Name, x.HomeScore!.Value,
-                x.AwaySelection!.PublicId, x.AwaySelection.Name, x.AwayScore!.Value))
+        await FinishedMatches(filter).Select(ToChartRow)
             .ToListAsync(cancellationToken);
 
     private IQueryable<Match> SeasonMatches(ChartFilter filter)
@@ -60,10 +66,7 @@ public class StatisticRepository : Repository<Statistic>, IStatistic
     public async Task<IReadOnlyList<ChartMatchRow>> GetScoredMatchesAsync(ChartFilter filter,
         CancellationToken cancellationToken = default) =>
         await SeasonMatches(filter).Where(x => x.HomeScore != null && x.AwayScore != null)
-            .Select(x => new ChartMatchRow(
-                x.Round != null ? x.Round.Number : null, x.Round != null ? x.Round.Name : null,
-                x.HomeSelection!.PublicId, x.HomeSelection.Name, x.HomeScore!.Value,
-                x.AwaySelection!.PublicId, x.AwaySelection.Name, x.AwayScore!.Value))
+            .Select(ToChartRow)
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<string>> GetMatchPublicIdsAsync(ChartFilter filter, CancellationToken cancellationToken = default) =>
@@ -99,6 +102,8 @@ public class StatisticRepository : Repository<Statistic>, IStatistic
             .ToListAsync(cancellationToken);
 
     public const string GoalCode = "goal", PenaltyCode = "penalty", YellowCardCode = "yellow-card", RedCardCode = "red-card";
+    /// <summary>Match part of a penalty shootout; penalties scored there decide the match but are not player goals.</summary>
+    public const string ShootoutPartCode = "penalties";
 
     public async Task<PagedResult<PlayerStatsRow>> GetPlayerStatsAsync(string? selectionPublicId, ChartFilter filter, int page, int pageSize,
         CancellationToken cancellationToken = default)
@@ -112,7 +117,8 @@ public class StatisticRepository : Repository<Statistic>, IStatistic
             .Select(g => new
             {
                 g.Key.PublicId, Name = g.Key.FirstName + " " + g.Key.LastName, g.Key.SelectionName,
-                Goals = g.Count(x => x.EventType.Code == GoalCode || x.EventType.Code == PenaltyCode),
+                Goals = g.Count(x => x.EventType.Code == GoalCode
+                    || (x.EventType.Code == PenaltyCode && x.MatchPart.Code != ShootoutPartCode)),
                 YellowCards = g.Count(x => x.EventType.Code == YellowCardCode),
                 RedCards = g.Count(x => x.EventType.Code == RedCardCode),
             })

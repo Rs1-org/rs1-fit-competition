@@ -38,13 +38,26 @@ public class GetStatisticChartsQueryHandler(IStatistic statistics) : IRequestHan
         };
     }
 
-    public static IReadOnlyList<RoundGoalsDto> GoalsPerRound(IEnumerable<ChartMatchRow> matches) => matches
-        .Where(x => x.RoundNumber.HasValue)
-        .GroupBy(x => x.RoundNumber!.Value)
-        .OrderBy(g => g.Key)
-        .Select(g => new RoundGoalsDto(g.Key, g.First().RoundName ?? $"Round {g.Key}", g.Count(),
-            g.Sum(x => x.HomeScore + x.AwayScore)))
-        .ToList();
+    /// <summary>
+    /// One point per competition + season + round, so rounds of different seasons never merge when no filter is set.
+    /// The competition name is added to the label only when the data spans more than one competition.
+    /// </summary>
+    public static IReadOnlyList<RoundGoalsDto> GoalsPerRound(IEnumerable<ChartMatchRow> matches)
+    {
+        var groups = matches
+            .Where(x => x.RoundNumber.HasValue)
+            .GroupBy(x => (x.CompetitionPublicId, x.SeasonPublicId, Round: x.RoundNumber!.Value))
+            .Select(g => (g.Key.Round, First: g.First(), Matches: g.Count(), Goals: g.Sum(x => x.HomeScore + x.AwayScore)))
+            .OrderBy(x => x.First.SeasonStart).ThenBy(x => x.First.CompetitionName).ThenBy(x => x.Round)
+            .ToList();
+        var manyCompetitions = groups.Select(x => x.First.CompetitionPublicId).Distinct().Count() > 1;
+        return groups.Select(x =>
+        {
+            var parts = new[] { manyCompetitions ? x.First.CompetitionName : null, x.First.SeasonName, $"R{x.Round}" };
+            return new RoundGoalsDto(x.Round, x.First.RoundName ?? $"Round {x.Round}", x.Matches, x.Goals,
+                x.First.SeasonName, x.First.CompetitionName, string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p))));
+        }).ToList();
+    }
 
     public static IReadOnlyList<TeamResultsDto> TeamResults(IEnumerable<ChartMatchRow> matches, int? take = MaxTeams)
     {

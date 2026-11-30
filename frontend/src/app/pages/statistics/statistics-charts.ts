@@ -52,7 +52,7 @@ export class StatisticsCharts {
 
   readonly goals = computed(() => {
     const rounds = this.state().data?.goalsPerRound ?? [];
-    return { labels: rounds.map(r => r.roundName), series: [
+    return { labels: rounds.map(r => r.label), series: [
       { label: 'Goals (left axis)', data: rounds.map(r => r.goals), color: '--ac' },
       { label: 'Goals per match (right axis)', data: rounds.map(r => +(r.goals / r.matches).toFixed(2)), color: '--tx2', type: 'line', axis: 'right' },
     ] as ChartSeries[] };
@@ -63,7 +63,7 @@ export class StatisticsCharts {
     if (!rounds.length) return '';
     const total = rounds.reduce((sum, round) => sum + round.goals, 0);
     const peak = rounds.reduce((best, round) => round.goals > best.goals ? round : best);
-    return `${total} goals in ${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'} · peak ${peak.goals} in ${peak.roundName}`;
+    return `${total} goals in ${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'} · peak ${peak.goals} in ${peak.label}`;
   });
 
   readonly results = computed(() => {
