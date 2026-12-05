@@ -17,7 +17,8 @@ function isValidStoredUser(value: unknown): value is UserDto {
     typeof record['email'] === 'string' &&
     typeof record['firstName'] === 'string' &&
     typeof record['lastName'] === 'string' &&
-    typeof record['phoneNumber'] === 'string'
+    // Phone is optional on the backend, so accounts without one store null.
+    (typeof record['phoneNumber'] === 'string' || record['phoneNumber'] === null)
   );
 }
 
