@@ -22,6 +22,17 @@ describe('UserStateService stored auth', () => {
     expect(service.isSignedIn()).toBe(true);
   });
 
+  it('keeps a stored user without a phone number signed in after a reload', () => {
+    const noPhone = { ...validUser, phoneNumber: null };
+    localStorage.setItem('user', JSON.stringify(noPhone));
+    localStorage.setItem('user_roles', JSON.stringify(['User']));
+    localStorage.setItem('access_token', 'token');
+    const service = TestBed.inject(UserStateService);
+    expect(service.getUser()).toEqual(noPhone);
+    expect(service.isSignedIn()).toBe(true);
+    expect(localStorage.getItem('access_token')).toBe('token');
+  });
+
   it('clears corrupted JSON and starts signed out', () => {
     localStorage.setItem('user', '{not-json');
     localStorage.setItem('access_token', 'stale');
