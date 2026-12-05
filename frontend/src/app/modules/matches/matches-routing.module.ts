@@ -11,8 +11,11 @@ import { MatchReviewsTab } from '../../pages/match-detail/tabs/match-reviews-tab
 import { MatchHeadToHeadTab } from '../../pages/match-detail/tabs/match-head-to-head-tab';
 import { ManageMatch } from '../../pages/manage-match/manage-match';
 import { ManageLineup } from '../../pages/manage-lineup/manage-lineup';
+import { LiveTable } from '../../pages/live/live';
+import { StatisticForm } from '../../components/statistic-form/statistic-form';
 
-const routes: Routes = [
+export const matchesRoutes: Routes = [
+  { path: 'live', component: LiveTable },
   { path: 'matches', component: MatchList },
   {
     path: 'matches/:slug',
@@ -29,10 +32,11 @@ const routes: Routes = [
   { path: 'manage-matches', canActivate: [AdminModeratorGuard], component: ManageMatch },
   { path: 'manage-matches/:slug', canActivate: [AdminModeratorGuard], component: ManageMatch },
   { path: 'manage-lineup/:publicId', canActivate: [AdminModeratorGuard], component: ManageLineup },
+  { path: 'manage-statistics/:matchPublicId', canActivate: [AdminModeratorGuard], component: StatisticForm },
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forChild(matchesRoutes)],
   exports: [RouterModule],
 })
 export class MatchesRoutingModule {}

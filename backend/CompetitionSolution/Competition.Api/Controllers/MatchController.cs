@@ -1,3 +1,4 @@
+using Competition.Application.Common.ImportExport;
 using Competition.Application.Commands.MatchCommands.Create;
 using Competition.Application.Commands.MatchCommands.Delete;
 using Competition.Application.Commands.MatchCommands.Import;
@@ -72,7 +73,7 @@ public class MatchController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpPost("import")]
-    [RequestSizeLimit(2 * 1024 * 1024 + 64 * 1024)]
+    [RequestSizeLimit(ImportExportFormat.MaxImportRequestBytes)]
     public async Task<IActionResult> Import([FromForm] ImportMatchesCommand request, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(request, cancellationToken);

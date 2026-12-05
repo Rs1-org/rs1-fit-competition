@@ -5,7 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PollForm } from './poll-form';
 import { PollService } from '../../core/services/poll.service';
 import { MatchReviewService } from '../../core/services/match-review.service';
-import { routes } from '../../app.routes';
+import { matchActivityRoutes as routes } from '../../modules/match-activity/match-activity-routing.module';
 import { AdminModeratorGuard } from '../../core/guards/admin-moderator.guard';
 
 describe('Moderator poll form', () => {

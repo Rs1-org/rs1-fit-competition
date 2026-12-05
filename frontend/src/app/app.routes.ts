@@ -1,138 +1,99 @@
 import { Routes } from '@angular/router';
-import { AuthGuard } from './core/guards/auth.guard';
-import { AdminModeratorGuard } from './core/guards/admin-moderator.guard';
-import { adminGuard } from './core/guards/admin.guard';
+import { firstSegmentIn } from './core/guards/feature-match';
 import { redirectToMatchTab } from './pages/match-detail/match-redirect.guard';
 
+/**
+ * Root routes. Every screen lives in a lazy feature NgModule loaded with loadChildren.
+ * Modules whose URLs share one prefix are mounted on it; the others are mounted at ''
+ * with a canMatch that lists their first URL segments, so the public URLs stay the same and
+ * navigating to a page only waits for the module that owns it.
+ */
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
+    loadChildren: () => import('./modules/home/home.module').then((m) => m.HomeModule),
+  },
+  {
+    path: 'statistics',
     loadChildren: () =>
-      import('./modules/selection/selection.module').then((m) => m.SelectionModule),
+      import('./modules/statistics/statistics.module').then((m) => m.StatisticsModule),
   },
   {
-    path: '',
-    loadChildren: () => import('./modules/persons/persons.module').then((m) => m.PersonsModule),
+    path: 'premium',
+    loadChildren: () => import('./modules/premium/premium.module').then((m) => m.PremiumModule),
   },
   {
-    path: '',
+    path: 'image-gallery',
     loadChildren: () => import('./modules/gallery/gallery.module').then((m) => m.GalleryModule),
   },
   {
     path: '',
+    canMatch: [firstSegmentIn('country-list', 'city-list', 'stadium-list', 'stadium')],
     loadChildren: () => import('./modules/geo/geo.module').then((m) => m.GeoModule),
   },
   {
     path: '',
+    canMatch: [firstSegmentIn('matches', 'manage-matches', 'manage-lineup', 'manage-statistics', 'live')],
     loadChildren: () => import('./modules/matches/matches.module').then((m) => m.MatchesModule),
   },
   {
     path: '',
+    canMatch: [firstSegmentIn('competitions', 'seasons', 'rounds')],
     loadChildren: () =>
       import('./modules/competitions/competitions.module').then((m) => m.CompetitionsModule),
   },
   {
     path: '',
+    canMatch: [firstSegmentIn('match-events', 'manage-events', 'match-reviews', 'manage-polls')],
     loadChildren: () =>
-      import('./modules/statistics/statistics.module').then((m) => m.StatisticsModule),
+      import('./modules/match-activity/match-activity.module').then((m) => m.MatchActivityModule),
   },
   {
     path: '',
-    loadChildren: () => import('./modules/premium/premium.module').then((m) => m.PremiumModule),
+    canMatch: [firstSegmentIn('selection-list', 'selection', 'manage-selections')],
+    loadChildren: () =>
+      import('./modules/selection/selection.module').then((m) => m.SelectionModule),
   },
-  { path: 'manage-polls/:matchPublicId', canActivate: [AdminModeratorGuard], loadComponent: () => import('./components/poll-form/poll-form').then(m => m.PollForm) },
-  { path: 'live', loadComponent: () => import('./pages/live/live').then((m) => m.LiveTable) },
+  {
+    path: '',
+    canMatch: [
+      firstSegmentIn(
+        'player-list', 'player', 'referee-list', 'referee', 'manager-list', 'manager',
+        'manage-players', 'manage-referees', 'manage-managers',
+      ),
+    ],
+    loadChildren: () => import('./modules/persons/persons.module').then((m) => m.PersonsModule),
+  },
+  {
+    path: '',
+    canMatch: [firstSegmentIn('clubs', 'manage-clubs')],
+    loadChildren: () => import('./modules/clubs/clubs.module').then((m) => m.ClubsModule),
+  },
+  {
+    path: '',
+    canMatch: [
+      firstSegmentIn(
+        'formation-mark-list', 'formation-list', 'position-list', 'subposition-list',
+        'manage-formation-marks', 'manage-formations',
+      ),
+    ],
+    loadChildren: () =>
+      import('./modules/formations/formations.module').then((m) => m.FormationsModule),
+  },
+  {
+    path: '',
+    canMatch: [firstSegmentIn('settings', 'profile', 'admin')],
+    loadChildren: () => import('./modules/account/account.module').then((m) => m.AccountModule),
+  },
+
+  // Old match links that only redirect to a tab of /matches/:slug; they render nothing.
   { path: 'live-matches/:publicId', canActivate: [redirectToMatchTab()], children: [] },
   { path: 'match-polls/:publicId', canActivate: [redirectToMatchTab('polls')], children: [] },
   { path: 'match-statistics/:publicId', canActivate: [redirectToMatchTab('statistics')], children: [] },
-  { path: 'manage-statistics/:matchPublicId', canActivate: [AdminModeratorGuard], loadComponent: () => import('./components/statistic-form/statistic-form').then(m => m.StatisticForm) },
-  { path: 'match-events', loadComponent: () => import('./pages/match-events/match-events').then(m => m.MatchEvents) },
   { path: 'match-events/:publicId', canActivate: [redirectToMatchTab()], children: [] },
-  { path: 'manage-events/:id', canActivate: [AdminModeratorGuard], loadComponent: () => import('./components/match-event-form/match-event-form').then(m => m.MatchEventForm) },
-  { path: 'match-reviews', loadComponent: () => import('./pages/match-reviews/review-matches').then(m => m.ReviewMatches) },
   { path: 'match-reviews/:publicId', canActivate: [redirectToMatchTab('reviews')], children: [] },
-  {
-    path: 'admin/users',
-    canActivate: [adminGuard],
-    loadComponent: () => import('./pages/admin-users/admin-users').then(m => m.AdminUsers),
-  },
-  {
-    path: 'clubs',
-    loadComponent: () => import('./pages/club-list/club-list').then(m => m.ClubList),
-  },
-  {
-    path: 'clubs/:slug',
-    loadComponent: () => import('./pages/club-detail/club-detail').then(m => m.ClubDetail),
-  },
-  {
-    path: 'manage-clubs',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () => import('./components/club-form/club-form').then(m => m.ClubForm),
-  },
-  {
-    path: 'manage-clubs/:slug',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () => import('./components/club-form/club-form').then(m => m.ClubForm),
-  },
-  {
-    path: '',
-    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
-  },
-  {
-    path: 'manage-formation-marks',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () =>
-      import('./components/formation-mark-form/formation-mark-form').then((m) => m.FormationMarkForm),
-  },
-  {
-    path: 'manage-formation-marks/:slug',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () =>
-      import('./components/formation-mark-form/formation-mark-form').then((m) => m.FormationMarkForm),
-  },
-  {
-    path: 'manage-formations',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () =>
-      import('./components/formation-form/formation-form').then((m) => m.FormationForm),
-  },
-  {
-    path: 'manage-formations/:slug',
-    canActivate: [AdminModeratorGuard],
-    loadComponent: () =>
-      import('./components/formation-form/formation-form').then((m) => m.FormationForm),
-  },
-  {
-    path: 'formation-mark-list',
-    loadComponent: () =>
-      import('./pages/formation-mark-list/formation-mark-list').then((m) => m.FormationMarkList),
-  },
-  {
-    path: 'formation-list',
-    loadComponent: () =>
-      import('./pages/formation-list/formation-list').then((m) => m.FormationList),
-  },
-  {
-    path: 'position-list',
-    loadComponent: () =>
-      import('./pages/position-list/position-list').then((m) => m.PositionList),
-  },
-  {
-    path: 'subposition-list',
-    loadComponent: () =>
-      import('./pages/subposition-list/subposition-list').then((m) => m.SubPositionList),
-  },
-  {
-    path: 'settings',
-    loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
-    canActivate: [AuthGuard],
-  },
-  {
-    path: 'profile',
-    loadComponent: () =>
-      import('./features/profile/profile.component').then(
-        (m) => m.ProfileComponent,
-      ),
-    canActivate: [AuthGuard],
-  },
+
+  // Any unknown URL goes back to the home page instead of leaving a blank screen. Must stay last.
+  { path: '**', redirectTo: '' },
 ];

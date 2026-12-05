@@ -1,4 +1,5 @@
-﻿using Competition.Application.Helpers;
+﻿using Competition.Application.Common.ImportExport;
+using Competition.Application.Helpers;
 using Competition.Application.Commands.CityCommands.Create;
 using Competition.Application.Commands.CountryCommands.Import;
 using Competition.Application.Queries.Country.Export;
@@ -97,7 +98,7 @@ namespace Competition.Api.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost("import")]
-        [RequestSizeLimit(2 * 1024 * 1024 + 64 * 1024)]
+        [RequestSizeLimit(ImportExportFormat.MaxImportRequestBytes)]
         public async Task<IActionResult> Import([FromForm] ImportCountriesCommand request, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(request, cancellationToken);
