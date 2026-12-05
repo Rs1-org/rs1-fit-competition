@@ -72,9 +72,9 @@
         @if (data.items.length) {
           <div class="chart-grid"><app-chart class="chart-wide" title="Goals and cards per player" yTitle="Count" [labels]="playersChart().labels" [series]="playersChart().series" /></div>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Players"><table class="data-table"><caption class="visually-hidden">Players</caption>
-            <thead><tr><th scope="col">Player</th><th scope="col">Team</th><th scope="col" class="num">Goals</th><th scope="col" class="num">Yellow</th><th scope="col" class="num">Red</th></tr></thead>
+            <thead><tr><th scope="col">Player</th><th scope="col">Team</th><th scope="col" class="num">Goals</th><th scope="col" class="num" title="Penalties scored in a shootout, not counted as goals">Shootout pens</th><th scope="col" class="num">Yellow</th><th scope="col" class="num">Red</th></tr></thead>
             <tbody>@for (player of data.items; track player.playerPublicId + player.selectionName) {
-              <tr><td>{{ player.playerName }}</td><td>{{ player.selectionName }}</td><td class="num">{{ player.goals }}</td><td class="num">{{ player.yellowCards }}</td><td class="num">{{ player.redCards }}</td></tr>
+              <tr><td>{{ player.playerName }}</td><td>{{ player.selectionName }}</td><td class="num">{{ player.goals }}</td><td class="num">{{ player.shootoutGoals }}</td><td class="num">{{ player.yellowCards }}</td><td class="num">{{ player.redCards }}</td></tr>
             }</tbody></table></div>
           <app-pagination [totalItems]="data.totalCount" [currentPage]="data.page" [pageSize]="data.pageSize" (pageChange)="page($event)" />
         } @else { <app-empty-state icon="chart" title="No statistics recorded for this season yet." /> }

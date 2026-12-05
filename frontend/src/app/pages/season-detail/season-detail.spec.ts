@@ -49,8 +49,8 @@ interface Options { season?: Observable<SeasonDetailsDto>; premium?: boolean; ma
 
 function render(options: Options = {}) {
   const getPlayerStats = vi.fn(() => options.scorers ?? of(page([
-    { playerPublicId: 'p1', playerName: 'Amar Hadžić', selectionName: 'Sarajevo', goals: 3, yellowCards: 0, redCards: 0 },
-    { playerPublicId: 'p2', playerName: 'No Goals', selectionName: 'Sarajevo', goals: 0, yellowCards: 1, redCards: 0 },
+    { playerPublicId: 'p1', playerName: 'Amar Hadžić', selectionName: 'Sarajevo', goals: 3, yellowCards: 0, redCards: 0, shootoutGoals: 0 },
+    { playerPublicId: 'p2', playerName: 'No Goals', selectionName: 'Sarajevo', goals: 0, yellowCards: 1, redCards: 0, shootoutGoals: 0 },
   ])));
   const matchGetAll = vi.fn(() => of(page([
     finished('Zrinjski', 'Sarajevo', 3, 1, '2026-08-01T18:00:00Z'),

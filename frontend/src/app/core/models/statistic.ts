@@ -40,4 +40,4 @@ export interface HeadToHead {
   firstName: string; secondName: string; firstWins: number; draws: number; secondWins: number;
   firstGoals: number; secondGoals: number; matches: HeadToHeadMatch[];
 }
-export interface PlayerStats { playerPublicId: string; playerName: string; selectionName: string; goals: number; yellowCards: number; redCards: number; }
+export interface PlayerStats { playerPublicId: string; playerName: string; selectionName: string; goals: number; yellowCards: number; redCards: number; shootoutGoals: number; }
