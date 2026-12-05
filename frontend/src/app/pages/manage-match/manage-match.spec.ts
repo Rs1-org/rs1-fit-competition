@@ -13,6 +13,7 @@ import { CompetitionService } from '../../core/services/competition.service';
 import { SeasonService } from '../../core/services/season.service';
 import { RoundService } from '../../core/services/round.service';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { MatchesModule } from '../../modules/matches/matches.module';
 
 function page<T>(items: T[]): PagedResult<T> {
   return { ...emptyPage<T>(), items, totalCount: items.length, totalPages: 1 };
@@ -21,7 +22,7 @@ function page<T>(items: T[]): PagedResult<T> {
 function render(params: Record<string, string>, query: Record<string, string>, matches: object = {}, toast: object = {}) {
   const empty = { getAll: () => of(emptyPage()) };
   TestBed.configureTestingModule({
-    imports: [ManageMatch],
+    imports: [MatchesModule],
     providers: [
       provideRouter([]),
       {

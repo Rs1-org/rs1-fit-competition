@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
@@ -13,11 +13,10 @@ import { StadiumListDto } from '../../core/models/stadium';
 import { fetchAllPages } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { clubNameValidator, foundingDateValidator, todayIso } from './club-validation';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
 
 @Component({
   selector: 'app-club-form',
-  imports: [ReactiveFormsModule, RouterLink, ErrorBanner],
+  standalone: false,
   templateUrl: './club-form.html',
   styleUrl: '../../pages/club-list/club-pages.css',
 })

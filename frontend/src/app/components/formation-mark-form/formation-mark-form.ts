@@ -1,15 +1,12 @@
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Modal } from '../../shared/components/modal/modal';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { Button } from '../../shared/components/button/button';
 import { FormationMarkService } from '../../core/services/formation-mark.service';
 import { FormationMark } from '../../core/models/formation.models';
 
 @Component({
   selector: 'app-formation-mark-form',
-  imports: [Modal, InputBox, ReactiveFormsModule, Button],
+  standalone: false,
   templateUrl: './formation-mark-form.html',
 })
 export class FormationMarkForm implements OnChanges, OnInit {

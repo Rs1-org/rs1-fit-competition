@@ -11,6 +11,7 @@ import { MatchService } from '../../core/services/match.service';
 import { RoundDetailsDto } from '../../core/models/round';
 import { MatchListDto } from '../../core/models/match';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { CompetitionsModule } from '../../modules/competitions/competitions.module';
 
 registerLocaleData(localeBs);
 
@@ -31,7 +32,7 @@ const derby: MatchListDto = {
 
 function render(getAll = vi.fn(() => of(page([derby])))) {
   TestBed.configureTestingModule({
-    imports: [RoundDetail],
+    imports: [CompetitionsModule],
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'round-1' })) } },

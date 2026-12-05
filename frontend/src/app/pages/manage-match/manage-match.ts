@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,9 +21,6 @@ import { PagedResult } from '../../core/models/paged-result';
 import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ToastService } from '../../core/services/toast.service';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { Button } from '../../shared/components/button/button';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
 import {
   ScoreRule,
   futureDateValidator,
@@ -43,7 +40,7 @@ type FieldName =
 
 @Component({
   selector: 'app-manage-match',
-  imports: [ReactiveFormsModule, InputBox, Button, Skeleton],
+  standalone: false,
   templateUrl: './manage-match.html',
   styleUrls: ['../staff-form.css', './manage-match.css'],
 })

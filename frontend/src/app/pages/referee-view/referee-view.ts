@@ -1,19 +1,12 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { pictureToDataUrl } from '../../core/models/person.models';
 import { RefereeService } from '../../core/services/referee.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
-import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { ImageZoom } from '../../shared/components/image-zoom/image-zoom';
 
 @Component({
   selector: 'app-referee-view',
-  imports: [CommonModule, RouterModule, AppDatePipe, Breadcrumb, StatTile, Skeleton, ErrorBanner, ImageZoom],
+  standalone: false,
   templateUrl: './referee-view.html',
   styleUrls: ['./referee-view.css', '../player-view/person-profile.css'],
 })

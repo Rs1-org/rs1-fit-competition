@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CountryListDto } from '../../core/models/country';
 import { CountryService } from '../../core/services/country-service';
@@ -13,13 +13,11 @@ import { StadiumService } from '../../core/services/stadium.service';
 import { StadiumListDto } from '../../core/models/stadium';
 import { fetchAllPages } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { Button } from '../../shared/components/button/button';
 import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-manage-selection',
-  imports: [ReactiveFormsModule, InputBox, Button],
+  standalone: false,
   templateUrl: './manage-selection.html',
   styleUrls: ['../manage-players/manage-players.css', '../manage-formation/manage-formation.css'],
 })

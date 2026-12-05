@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { CountryForm } from '../../components/country-form/country-form';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { CountryService } from '../../core/services/country-service';
 import { CountryListDto, CountryListFilter } from '../../core/models/country';
 import { ExportFormat, SortParams } from '../../core/models/import-export';
@@ -9,18 +8,11 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { ImportExportBar } from '../../shared/components/import-export-bar/import-export-bar';
 import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
 import { ariaSort, nextSort, sortIndicator } from '../../core/helpers/sort-state.helper';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 
 /** Mirrors the backend rule: "Created to" must be on or after "Created from". */
 function createdRangeValidator(group: AbstractControl): ValidationErrors | null {
@@ -30,11 +22,7 @@ function createdRangeValidator(group: AbstractControl): ValidationErrors | null 
 
 @Component({
   selector: 'app-country-list',
-  standalone: true,
-  imports: [
-    CountryForm, ReactiveFormsModule, Pagination, ImportExportBar, AppDatePipe, FilterCard, Skeleton, EmptyState, ErrorBanner,
-    Button, Icon,
-  ],
+  standalone: false,
   templateUrl: './country-list.html',
   styleUrl: './country-list.css',
 })

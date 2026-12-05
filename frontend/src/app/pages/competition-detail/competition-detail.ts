@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
 import { CompetitionService } from '../../core/services/competition.service';
@@ -10,30 +10,16 @@ import { SeasonDetailsDto, SeasonListDto } from '../../core/models/season';
 import { emptyPage } from '../../core/models/paged-result';
 import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { SeasonForm } from '../../components/season-form/season-form';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { AppDatePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
 import { ToastService } from '../../core/services/toast.service';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { EntityHeader } from '../../shared/components/entity-header/entity-header';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { competitionCode } from '../../shared/match/match-display';
 
 interface CompetitionState { data: CompetitionDetailsDto | null; loading: boolean; error: string; notFound: boolean; }
 
 @Component({
   selector: 'app-competition-detail',
-  standalone: true,
-  imports: [
-    RouterLink, SeasonForm, AppDatePipe, AppNumberPipe, Breadcrumb, EntityHeader, StatTile, Pagination, Skeleton, EmptyState,
-    ErrorBanner, Button, Icon,
-  ],
+  standalone: false,
   templateUrl: './competition-detail.html',
   styleUrl: './competition-detail.css',
 })

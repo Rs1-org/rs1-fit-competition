@@ -1,9 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { GenericListComponent } from '../../generic/generic-list/generic-list.component';
-import { AppCurrencyPipe, AppDatePipe } from '../../shared/pipes/regional-format.pipes';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { emptyPage } from '../../core/models/paged-result';
 import { Player } from '../../core/models/person.models';
@@ -12,8 +9,6 @@ import { PlayerListFilter, PlayerService } from '../../core/services/player.serv
 import { PositionService } from '../../core/services/position.service';
 import { SubPositionService } from '../../core/services/subposition.service';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { PersonAutocomplete } from '../../shared/components/person-autocomplete/person-autocomplete';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 import { BehaviorSubject, combineLatest, debounceTime, filter, map, switchMap } from 'rxjs';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
@@ -25,7 +20,7 @@ function ageRangeValidator(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-player-list',
-  imports: [GenericListComponent, CommonModule, ReactiveFormsModule, AppDatePipe, AppCurrencyPipe, PersonAutocomplete, HasRoleDirective],
+  standalone: false,
   templateUrl: './player-list.html',
   styleUrls: ['../catalog.css', './player-list.css'],
 })

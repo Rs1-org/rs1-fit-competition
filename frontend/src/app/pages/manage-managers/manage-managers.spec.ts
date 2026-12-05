@@ -6,6 +6,7 @@ import { emptyPage } from '../../core/models/paged-result';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageManagers } from './manage-managers';
+import { PersonsModule } from '../../modules/persons/persons.module';
 
 describe('ManageManagers', () => {
   let component: ManageManagers;
@@ -13,7 +14,7 @@ describe('ManageManagers', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ManageManagers],
+      imports: [PersonsModule],
       providers: [
         provideRouter([]),
         provideHttpClient(),

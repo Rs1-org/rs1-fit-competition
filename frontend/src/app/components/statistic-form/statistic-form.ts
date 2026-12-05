@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 import { Statistic, statisticMetrics } from '../../core/models/statistic';
@@ -10,9 +10,9 @@ import { StatisticService } from '../../core/services/statistic.service';
 import { MatchReviewService } from '../../core/services/match-review.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { completeTeam, possessionTotal, statisticTeamForm } from './statistic-validators';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
 
-@Component({ selector: 'app-statistic-form', imports: [ReactiveFormsModule, RouterLink, ErrorBanner],
+@Component({ selector: 'app-statistic-form',
+  standalone: false,
   templateUrl: './statistic-form.html', styleUrl: '../../pages/statistics/statistics.css' })
 export class StatisticForm {
   private readonly service = inject(StatisticService);

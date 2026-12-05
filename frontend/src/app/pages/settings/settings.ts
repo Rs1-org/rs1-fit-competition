@@ -1,14 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { SettingsService } from '../../core/services/settings.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { ToastService } from '../../core/services/toast.service';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { Button } from '../../shared/components/button/button';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
 import { Router } from '@angular/router';
 import { TourService } from '../../core/services/tour.service';
 
@@ -19,7 +14,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-settings',
-  imports: [ReactiveFormsModule, SectionCard, Button, InputBox, ErrorBanner, AppDatePipe],
+  standalone: false,
   templateUrl: './settings.html',
   styleUrls: ['../staff-form.css', './settings.css'],
 })

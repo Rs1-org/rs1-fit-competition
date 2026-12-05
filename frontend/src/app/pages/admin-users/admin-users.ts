@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, debounceTime, map, of, startWith, switchMap, tap } from 'rxjs';
 import { AdminUserService } from '../../core/services/admin-user.service';
@@ -7,16 +7,13 @@ import { AdminUser, ASSIGNABLE_USER_ROLES, USER_FILTER_ROLES, UserFilter } from 
 import { PagedResult } from '../../core/models/paged-result';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { AppDatePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
 import { userDateBoundary, userDateRangeValidator } from './user-date-filter';
 
 interface UserPageState { loading: boolean; data: PagedResult<AdminUser> | null; error: string; }
 
 @Component({
   selector: 'app-admin-users',
-  imports: [ReactiveFormsModule, Pagination, AppDatePipe, AppNumberPipe, ErrorBanner],
+  standalone: false,
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.css',
 })

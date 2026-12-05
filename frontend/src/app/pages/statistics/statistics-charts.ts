@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subject, catchError, distinctUntilChanged, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { StatisticCharts } from '../../core/models/statistic';
@@ -10,16 +10,13 @@ import { SeasonService } from '../../core/services/season.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { Button } from '../../shared/components/button/button';
-import { Chart, ChartSeries } from '../../shared/components/chart/chart';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { SectionTabs } from '../../shared/components/section-tabs/section-tabs';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
+import { ChartSeries } from '../../shared/components/chart/chart';
 import { statisticsTabs } from './statistics-tabs';
 
 interface ChartsState { loading: boolean; data: StatisticCharts | null; error: string; }
 
-@Component({ selector: 'app-statistics-charts', imports: [ReactiveFormsModule, Button, Chart, ErrorBanner, SectionTabs, Skeleton],
+@Component({ selector: 'app-statistics-charts',
+  standalone: false,
   templateUrl: './statistics-charts.html', styleUrls: ['./statistics.css', './statistics-charts.css'] })
 export class StatisticsCharts {
   private readonly service = inject(StatisticService);

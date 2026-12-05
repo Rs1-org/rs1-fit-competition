@@ -1,13 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { signal } from '@angular/core';
 import { BehaviorSubject, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { emptyPage } from '../../core/models/paged-result';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { GenericListComponent } from '../../generic/generic-list/generic-list.component';
-import { GenericSearch } from '../../generic/generic-search/generic-search';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { FormationService } from '../../core/services/formation.service';
@@ -18,7 +13,7 @@ import { apiErrorMessage } from '../../core/utils/api-error';
 
 @Component({
   selector: 'app-formation-list',
-  imports: [CommonModule, GenericListComponent, GenericSearch, Skeleton, ErrorBanner],
+  standalone: false,
   templateUrl: './formation-list.html',
   styleUrls: ['../catalog.css', './formation-list.css'],
 })

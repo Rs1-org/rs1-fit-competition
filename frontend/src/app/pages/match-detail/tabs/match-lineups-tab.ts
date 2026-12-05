@@ -1,15 +1,10 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { LineupPlayer } from '../../../core/models/lineup';
-import { AppNumberPipe } from '../../../shared/pipes/regional-format.pipes';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { SectionCard } from '../../../shared/components/section-card/section-card';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
 import { MatchPageStore } from '../match-page.store';
 
 @Component({
   selector: 'app-match-lineups-tab',
-  imports: [NgTemplateOutlet, AppNumberPipe, EmptyState, SectionCard, Skeleton],
+  standalone: false,
   templateUrl: './match-lineups-tab.html',
   styleUrl: './match-lineups-tab.css',
 })

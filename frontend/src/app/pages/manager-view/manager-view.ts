@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   hasManagerHistoryData,
   ManagerHistoryForm,
@@ -10,16 +9,10 @@ import { HistoryService } from '../../core/services/history.service';
 import { ManagerService } from '../../core/services/manager.service';
 import { fadeSwap } from '../../core/animations/motion';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
-import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { ImageZoom } from '../../shared/components/image-zoom/image-zoom';
 
 @Component({
   selector: 'app-manager-view',
-  imports: [CommonModule, RouterModule, AppDatePipe, Breadcrumb, StatTile, Skeleton, ErrorBanner, ImageZoom],
+  standalone: false,
   templateUrl: './manager-view.html',
   styleUrls: ['./manager-view.css', '../player-view/person-profile.css'],
   animations: [fadeSwap],

@@ -1,7 +1,7 @@
 import { Component, computed, inject, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AppDayLabelPipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
 import { StadiumService } from '../../core/services/stadium.service';
 import { MatchService } from '../../core/services/match.service';
 import { UserStateService } from '../../core/services/user-state.service';
@@ -9,16 +9,9 @@ import { StadiumDetailsDto } from '../../core/models/stadium';
 import { MatchListDto } from '../../core/models/match';
 import { PagedResult } from '../../core/models/paged-result';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { Map } from '../../shared/components/map/map';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, filter, map, of, startWith, switchMap } from 'rxjs';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { StadiumForm } from '../../components/stadium-form/stadium-form';
 import { matchPhase, scoreText } from '../../shared/match/match-display';
 import * as L from 'leaflet';
@@ -31,9 +24,7 @@ interface MatchesState { data: PagedResult<MatchListDto> | null; loading: boolea
 
 @Component({
   selector: 'app-stadium-detail',
-  imports: [
-    AppDayLabelPipe, AppNumberPipe, Map, RouterLink, ErrorBanner, EmptyState, Skeleton, Breadcrumb, StatTile, Button, Icon, StadiumForm,
-  ],
+  standalone: false,
   templateUrl: './stadium-detail.html',
   styleUrl: './stadium-detail.css',
 })

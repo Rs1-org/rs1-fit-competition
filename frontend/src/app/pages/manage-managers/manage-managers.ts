@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { fileToBase64 } from '../../core/helpers/file.helper';
 import { ManagerHistoryForm } from '../../core/models/history.models';
@@ -10,13 +9,6 @@ import { HistoryService } from '../../core/services/history.service';
 import { ManagerService, ManagerWriteDto } from '../../core/services/manager.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { fadeSwap } from '../../core/animations/motion';
-import { UploadProgress } from '../../shared/components/upload-progress/upload-progress';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { Button } from '../../shared/components/button/button';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { FileDrop } from '../../shared/components/file-drop/file-drop';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
 
@@ -29,7 +21,7 @@ function pastDate(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-manage-managers',
-  imports: [CommonModule, ReactiveFormsModule, UploadProgress, SectionCard, Button, Skeleton, ErrorBanner, InputBox, FileDrop],
+  standalone: false,
   templateUrl: './manage-managers.html',
   styleUrl: '../staff-form.css',
   animations: [fadeSwap],

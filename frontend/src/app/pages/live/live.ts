@@ -1,5 +1,5 @@
 import { Component, DestroyRef, effect, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, EMPTY, catchError, combineLatest, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
 import { CompetitionService } from '../../core/services/competition.service';
@@ -12,16 +12,12 @@ import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { SignalRService } from '../../core/services/signalr.service';
 import { MatchChangeNotice } from '../../core/services/match-live.service';
-import { LeagueTable } from '../../shared/components/league-table/league-table';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
 
 interface TableState { loading: boolean; data: Standings | null; error: string; }
 
 @Component({
   selector: 'app-live-table',
-  imports: [ReactiveFormsModule, LeagueTable, Skeleton, EmptyState, ErrorBanner],
+  standalone: false,
   templateUrl: './live.html',
   styleUrl: './live.css',
 })

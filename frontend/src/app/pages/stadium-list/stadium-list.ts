@@ -1,8 +1,6 @@
 import { Component, computed, inject, signal, ViewChild } from '@angular/core';
-import { AppDatePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { ImportExportBar } from '../../shared/components/import-export-bar/import-export-bar';
+import { AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ExportFormat, SortParams } from '../../core/models/import-export';
 import { ariaSort, nextSort, sortIndicator } from '../../core/helpers/sort-state.helper';
 import { Router } from '@angular/router';
@@ -19,12 +17,7 @@ import { BehaviorSubject, catchError, combineLatest, debounceTime, distinctUntil
 import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 
 /** Mirrors the backend rule: max capacity must be >= min capacity. */
 function capacityRangeValidator(group: AbstractControl): ValidationErrors | null {
@@ -38,11 +31,7 @@ const SORT_LABELS: Record<string, string> = { name: 'name', city: 'city', capaci
 
 @Component({
   selector: 'app-stadium-list',
-  standalone: true,
-  imports: [
-    StadiumForm, AppNumberPipe, AppDatePipe, ReactiveFormsModule, Pagination, ImportExportBar, FilterCard, Skeleton, EmptyState,
-    ErrorBanner, Button, Icon,
-  ],
+  standalone: false,
   templateUrl: './stadium-list.html',
   styleUrl: './stadium-list.css',
 })

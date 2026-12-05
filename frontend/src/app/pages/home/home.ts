@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { MatchService } from '../../core/services/match.service';
@@ -13,15 +12,6 @@ import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { matchPhase } from '../../shared/match/match-display';
 import { ChartSeries } from '../../shared/components/chart/chart';
-import { AppDatePipe, AppDateTimePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
-import { LiveCard } from '../../shared/components/live-card/live-card';
-import { MatchRow } from '../../shared/components/match-row/match-row';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { Chart } from '../../shared/components/chart/chart';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
 
 export type HomeTab = 'today' | 'upcoming' | 'results';
 
@@ -82,10 +72,7 @@ export function isFinished(match: MatchListDto): boolean {
 
 @Component({
   selector: 'app-home',
-  imports: [
-    RouterLink, RouterLinkActive, AppDatePipe, AppDateTimePipe, AppNumberPipe, LiveCard, MatchRow, StatTile,
-    SectionCard, Chart, Skeleton, EmptyState, ErrorBanner,
-  ],
+  standalone: false,
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

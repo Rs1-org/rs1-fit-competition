@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormBuilder, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Statistic, StatisticFilter } from '../../core/models/statistic';
@@ -9,19 +8,12 @@ import { PagedResult } from '../../core/models/paged-result';
 import { StatisticService } from '../../core/services/statistic.service';
 import { MatchReviewService } from '../../core/services/match-review.service';
 import { UserStateService } from '../../core/services/user-state.service';
-import { EventMatchPicker } from '../../components/event-match-picker/event-match-picker';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { FilterCard } from '../../shared/components/filter-card/filter-card';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { SectionTabs } from '../../shared/components/section-tabs/section-tabs';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { AppDateTimePipe } from '../../shared/pipes/regional-format.pipes';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { statisticsTabs } from './statistics-tabs';
 
 interface StatisticsState { loading: boolean; data: PagedResult<Statistic> | null; error: string; }
-@Component({ selector: 'app-statistics', imports: [ReactiveFormsModule, RouterLink, EventMatchPicker, Pagination, AppDateTimePipe, EmptyState, ErrorBanner, FilterCard, SectionTabs, Skeleton],
+@Component({ selector: 'app-statistics',
+  standalone: false,
   templateUrl: './statistics.html', styleUrl: './statistics.css' })
 export class Statistics {
   private readonly service = inject(StatisticService);

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, EMPTY, catchError, combineLatest, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
 import { SeasonService } from '../../core/services/season.service';
@@ -20,18 +20,8 @@ import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { formByTeam, roundWindow, RoundSummary, summariseRounds } from '../../core/helpers/season-matches.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { AppDatePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { EntityHeader } from '../../shared/components/entity-header/entity-header';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { LeagueTable } from '../../shared/components/league-table/league-table';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
-import { Crest } from '../../shared/components/crest/crest';
-import { RoundForm } from '../../components/round-form/round-form';
+import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { FormResult, competitionCode } from '../../shared/match/match-display';
 
 interface Loadable<T> { data: T | null; loading: boolean; error: string; }
@@ -42,11 +32,7 @@ const TOP_SCORERS = 5;
 
 @Component({
   selector: 'app-season-detail',
-  standalone: true,
-  imports: [
-    RouterLink, AppNumberPipe, Breadcrumb, EntityHeader, StatTile, LeagueTable, Skeleton, EmptyState, ErrorBanner, Button, Icon,
-    Crest, RoundForm,
-  ],
+  standalone: false,
   templateUrl: './season-detail.html',
   styleUrl: './season-detail.css',
 })

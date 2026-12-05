@@ -1,19 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, take } from 'rxjs';
-import { Navbar } from './shared/components/navbar/navbar';
-import { AuthModalComponent } from './features/auth/auth-modal/auth-modal.component';
 import { SettingsService } from './core/services/settings.service';
-import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
-import { ToastHost } from './shared/components/toast/toast';
 import { routeAnimations } from './core/animations/motion';
-import { GuidedTour } from './shared/components/guided-tour/guided-tour';
 import { TourService } from './core/services/tour.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, ConfirmDialog, ToastHost, AuthModalComponent, GuidedTour],
+  standalone: false,
   templateUrl: './app.html',
   styleUrl: './app.css',
   animations: [routeAnimations],

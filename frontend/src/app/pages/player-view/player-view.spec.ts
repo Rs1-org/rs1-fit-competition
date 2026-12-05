@@ -8,6 +8,7 @@ import { emptyPage } from '../../core/models/paged-result';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PlayerView } from './player-view';
+import { PersonsModule } from '../../modules/persons/persons.module';
 
 registerLocaleData(localeBs);
 
@@ -17,7 +18,7 @@ describe('PlayerView', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PlayerView],
+      imports: [PersonsModule],
       providers: [
         provideRouter([]),
         provideHttpClient(),

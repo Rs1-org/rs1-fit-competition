@@ -12,6 +12,7 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { CountryListDto } from '../../core/models/country';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { GeoModule } from '../../modules/geo/geo.module';
 
 registerLocaleData(localeBs);
 
@@ -26,7 +27,7 @@ const bosnia = {
 function render(role: { manage: boolean; admin: boolean }, getAll = vi.fn(() => of(page([bosnia])))) {
   const confirm = vi.fn(async () => false);
   TestBed.configureTestingModule({
-    imports: [CountryList],
+    imports: [GeoModule],
     providers: [
       provideRouter([]),
       { provide: CountryService, useValue: { getAll } },

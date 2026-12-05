@@ -1,16 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, debounceTime, filter, map, switchMap } from 'rxjs';
-import { GenericListComponent } from '../../generic/generic-list/generic-list.component';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import {
@@ -26,13 +18,8 @@ import { catchError, of, startWith } from 'rxjs';
 import { CountryService } from '../../core/services/country-service';
 import { CountryListDto } from '../../core/models/country';
 import { emptyPage } from '../../core/models/paged-result';
-import { AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
 import { ToastService } from '../../core/services/toast.service';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Crest } from '../../shared/components/crest/crest';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 
 function followersRangeValidator(group: AbstractControl): ValidationErrors | null {
   const { followersMin, followersMax } = group.value;
@@ -43,7 +30,7 @@ function followersRangeValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-selection-list',
-  imports: [CommonModule, GenericListComponent, ReactiveFormsModule, AppNumberPipe, RouterLink, FilterCard, EmptyState, Skeleton, ErrorBanner, Crest],
+  standalone: false,
   templateUrl: './selection-list.html',
   styleUrls: ['../catalog.css', './selection-list.css'],
 })

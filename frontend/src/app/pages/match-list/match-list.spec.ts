@@ -15,6 +15,7 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { MatchListDto } from '../../core/models/match';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { MatchesModule } from '../../modules/matches/matches.module';
 
 registerLocaleData(localeBs);
 
@@ -43,7 +44,7 @@ function render(role: { manage: boolean; admin: boolean }, getAll = vi.fn(() => 
   const empty = { getAll: () => of(emptyPage()) };
   const confirm = vi.fn(async () => false);
   TestBed.configureTestingModule({
-    imports: [MatchList],
+    imports: [MatchesModule],
     providers: [
       provideRouter([]),
       { provide: MatchService, useValue: { getAll } },
