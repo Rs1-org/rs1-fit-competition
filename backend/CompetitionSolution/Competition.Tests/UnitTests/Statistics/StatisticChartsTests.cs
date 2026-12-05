@@ -215,6 +215,8 @@ public class StatisticChartsTests
         var page = await new StatisticRepository(db).GetPlayerStatsAsync(null, new ChartFilter(null, null), 1, 10);
 
         page.Items.Single(x => x.PlayerPublicId == inMatch.PublicId).Goals.Should().Be(1);
+        page.Items.Single(x => x.PlayerPublicId == inMatch.PublicId).ShootoutGoals.Should().Be(1);
         page.Items.Single(x => x.PlayerPublicId == shootoutOnly.PublicId).Goals.Should().Be(0);
+        page.Items.Single(x => x.PlayerPublicId == shootoutOnly.PublicId).ShootoutGoals.Should().Be(1);
     }
 }

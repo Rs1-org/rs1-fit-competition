@@ -110,6 +110,7 @@ export class AdvancedStatistics {
     const players = this.players().data?.items ?? [];
     return { labels: players.map(p => p.playerName), series: [
       { label: 'Goals', data: players.map(p => p.goals), color: '--ac' },
+      { label: 'Shootout penalties', data: players.map(p => p.shootoutGoals), color: '--tx2' },
       { label: 'Yellow cards', data: players.map(p => p.yellowCards), color: '--mut' },
       { label: 'Red cards', data: players.map(p => p.redCards), color: '--dg' },
     ] as ChartSeries[] };

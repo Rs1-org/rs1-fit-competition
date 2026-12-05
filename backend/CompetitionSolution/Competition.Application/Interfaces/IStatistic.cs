@@ -23,8 +23,9 @@ public record ChartTeamShotRow(string SelectionPublicId, string SelectionName,
 public record AdvancedMatchRow(Instant Date, string HomePublicId, string HomeName, int HomeScore,
     string AwayPublicId, string AwayName, int AwayScore);
 
+/// <summary>Goals never include shootout penalties; those are counted on their own in ShootoutGoals.</summary>
 public record PlayerStatsRow(string PlayerPublicId, string PlayerName, string SelectionName,
-    int Goals, int YellowCards, int RedCards);
+    int Goals, int YellowCards, int RedCards, int ShootoutGoals);
 
 public interface IStatistic : IRepository<Statistic>
 {

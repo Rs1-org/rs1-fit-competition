@@ -119,12 +119,13 @@ public class StatisticRepository : Repository<Statistic>, IStatistic
                 g.Key.PublicId, Name = g.Key.FirstName + " " + g.Key.LastName, g.Key.SelectionName,
                 Goals = g.Count(x => x.EventType.Code == GoalCode
                     || (x.EventType.Code == PenaltyCode && x.MatchPart.Code != ShootoutPartCode)),
+                ShootoutGoals = g.Count(x => x.EventType.Code == PenaltyCode && x.MatchPart.Code == ShootoutPartCode),
                 YellowCards = g.Count(x => x.EventType.Code == YellowCardCode),
                 RedCards = g.Count(x => x.EventType.Code == RedCardCode),
             })
-            .Where(x => x.Goals + x.YellowCards + x.RedCards > 0)
+            .Where(x => x.Goals + x.YellowCards + x.RedCards + x.ShootoutGoals > 0)
             .OrderByDescending(x => x.Goals).ThenBy(x => x.RedCards + x.YellowCards).ThenBy(x => x.Name).ThenBy(x => x.PublicId)
-            .Select(x => new PlayerStatsRow(x.PublicId, x.Name, x.SelectionName, x.Goals, x.YellowCards, x.RedCards))
+            .Select(x => new PlayerStatsRow(x.PublicId, x.Name, x.SelectionName, x.Goals, x.YellowCards, x.RedCards, x.ShootoutGoals))
             .ToPagedResultAsync(page, pageSize, cancellationToken);
     }
 
