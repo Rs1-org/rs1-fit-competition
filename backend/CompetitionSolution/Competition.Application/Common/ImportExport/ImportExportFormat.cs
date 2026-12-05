@@ -12,6 +12,9 @@ public static class ImportExportFormat
     public const int MaxImportRows = 1_000;
     public const long MaxImportBytes = 2 * 1024 * 1024;
 
+    /// <summary>Request body limit for import endpoints: the file plus room for the multipart headers.</summary>
+    public const long MaxImportRequestBytes = MaxImportBytes + 64 * 1024;
+
     public static readonly string[] Formats = ["csv", "xlsx", "json"];
     private static readonly string[] Extensions = [".csv", ".xlsx", ".json"];
 
