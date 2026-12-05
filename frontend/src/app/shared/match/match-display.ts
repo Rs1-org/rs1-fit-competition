@@ -76,13 +76,20 @@ export function kickoffCountdown(date: string | null | undefined, now: number): 
 
 type GoalEvent = {
   eventType: { code: string };
+  matchPart?: { code: string } | null;
   selection: { publicId: string };
   player: { name: string } | null;
   minute: number;
   addedMinute: number;
 };
 
-/** One line per scorer of a team. An own goal counts for the opponent of the player's team. */
+/** Match part code of the penalty shootout; same value as StatisticRepository.ShootoutPartCode on the backend. */
+export const SHOOTOUT_PART_CODE = 'penalties';
+
+/**
+ * One line per scorer of a team. An own goal counts for the opponent of the player's team.
+ * Kicks taken in the penalty shootout decide the winner but are not goals, so they are left out.
+ */
 export function goalscorers(
   events: GoalEvent[],
   teamId: string | null | undefined,
@@ -91,6 +98,7 @@ export function goalscorers(
   const lines = new Map<string, string[]>();
   const inOrder = [...events].sort((a, b) => a.minute - b.minute || a.addedMinute - b.addedMinute);
   for (const event of inOrder) {
+    if (event.matchPart?.code === SHOOTOUT_PART_CODE) continue;
     const { code } = event.eventType;
     const scored = (code === 'goal' || code === 'penalty') && event.selection.publicId === teamId;
     const ownGoal = code === 'own-goal' && event.selection.publicId === opponentId;

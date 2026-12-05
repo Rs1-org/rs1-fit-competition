@@ -230,6 +230,13 @@ describe('match display helpers', () => {
     expect(goalscorers(events, 'a', 'h')).toEqual([{ name: 'Petrovic', minutes: ["51' (P)"] }]);
   });
 
+  it('leaves penalty shootout kicks out of the goalscorers', () => {
+    const inMatch = { ...event('penalty', 'h', 'Hadzic', 88), matchPart: { code: 'second-half' } };
+    const shootout = { ...event('penalty', 'h', 'Delic', 120), matchPart: { code: 'penalties' } };
+
+    expect(goalscorers([inMatch, shootout], 'h', 'a')).toEqual([{ name: 'Hadzic', minutes: ["88' (P)"] }]);
+  });
+
   it('counts down to kick-off', () => {
     const now = Date.parse('2026-11-02T12:00:00Z');
 
