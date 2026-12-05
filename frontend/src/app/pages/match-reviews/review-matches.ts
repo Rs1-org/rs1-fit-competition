@@ -1,17 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { MatchReviewService } from '../../core/services/match-review.service';
 import { ReviewMatch } from '../../core/models/match-review';
 import { PagedResult } from '../../core/models/paged-result';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { AppDateTimePipe } from '../../shared/pipes/regional-format.pipes';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
 
 interface MatchesState { loading: boolean; data: PagedResult<ReviewMatch> | null; error: string; }
-@Component({ selector: 'app-review-matches', imports: [RouterLink, Pagination, AppDateTimePipe, ErrorBanner],
+@Component({ selector: 'app-review-matches',
+  standalone: false,
   templateUrl: './review-matches.html', styleUrl: './reviews.css' })
 export class ReviewMatches {
   private readonly service = inject(MatchReviewService);

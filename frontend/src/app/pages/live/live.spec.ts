@@ -9,6 +9,7 @@ import { CompetitionService } from '../../core/services/competition.service';
 import { SeasonService } from '../../core/services/season.service';
 import { SelectionService } from '../../core/services/selection.service';
 import { emptyPage } from '../../core/models/paged-result';
+import { MatchesModule } from '../../modules/matches/matches.module';
 
 registerLocaleData(localeBs);
 
@@ -19,7 +20,7 @@ describe('LiveTable', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LiveTable],
+      imports: [MatchesModule],
       providers: [
         provideRouter([]),
         { provide: CompetitionService, useValue: { getAll: () => of(page([{ publicId: 'c1', name: 'Premijer liga BiH', slug: 'pl', shortName: 'PL', countryName: null, seasonCount: 1 }])) } },

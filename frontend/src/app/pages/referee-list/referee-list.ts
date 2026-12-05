@@ -1,17 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { GenericListComponent } from '../../generic/generic-list/generic-list.component';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { emptyPage } from '../../core/models/paged-result';
 import { Referee } from '../../core/models/person.models';
 import { UserStateService } from '../../core/services/user-state.service';
 import { RefereeListFilter, RefereeService } from '../../core/services/referee.service';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { PersonAutocomplete } from '../../shared/components/person-autocomplete/person-autocomplete';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 import { BehaviorSubject, combineLatest, debounceTime, filter, map, switchMap } from 'rxjs';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
@@ -23,7 +18,7 @@ function ageRangeValidator(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-referee-list',
-  imports: [GenericListComponent, CommonModule, ReactiveFormsModule, AppDatePipe, PersonAutocomplete, HasRoleDirective],
+  standalone: false,
   templateUrl: './referee-list.html',
   styleUrls: ['../catalog.css', './referee-list.css'],
 })

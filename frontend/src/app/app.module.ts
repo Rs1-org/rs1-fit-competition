@@ -11,10 +11,16 @@ import { AppRoutingModule } from './app-routing.module';
 import { App } from './app';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { refreshInterceptor } from './core/interceptors/refresh.interceptors';
+import { Navbar } from './shared/components/navbar/navbar';
+import { AuthModalComponent } from './features/auth/auth-modal/auth-modal.component';
+import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
+import { ToastHost } from './shared/components/toast/toast';
+import { GuidedTour } from './shared/components/guided-tour/guided-tour';
 
 /** Root module: main.ts bootstraps this with platformBrowser().bootstrapModule(AppModule). */
 @NgModule({
-  imports: [BrowserModule, AppRoutingModule, App],
+  declarations: [App],
+  imports: [BrowserModule, AppRoutingModule, Navbar, ConfirmDialog, ToastHost, AuthModalComponent, GuidedTour],
   providers: [
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),

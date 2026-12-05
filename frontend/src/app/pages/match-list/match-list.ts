@@ -1,12 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { AbstractControl, FormBuilder, ValidationErrors } from '@angular/forms';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
-import { AppDatePipe, AppDayLabelPipe, AppTimePipe } from '../../shared/pipes/regional-format.pipes';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { MatchRow } from '../../shared/components/match-row/match-row';
+import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { MatchService } from '../../core/services/match.service';
 import { MatchStatusService } from '../../core/services/match-status.service';
@@ -22,16 +19,7 @@ import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { ariaSort, nextSort, sortIndicator } from '../../core/helpers/sort-state.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ToastService } from '../../core/services/toast.service';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ImportExportBar } from '../../shared/components/import-export-bar/import-export-bar';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
-import { Crest } from '../../shared/components/crest/crest';
-import { ScoreDisplay } from '../../shared/components/score-display/score-display';
-import { StatusBadge } from '../../shared/components/status-badge/status-badge';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 
 const NEWEST_FIRST: SortParams = { sortBy: 'date', sortDir: 'desc' };
 
@@ -43,10 +31,7 @@ export function dateRangeValidator(group: AbstractControl): ValidationErrors | n
 
 @Component({
   selector: 'app-match-list',
-  imports: [
-    ReactiveFormsModule, RouterLink, NgTemplateOutlet, Pagination, AppDayLabelPipe, AppTimePipe, MatchRow, ErrorBanner, FilterCard,
-    EmptyState, Skeleton, ImportExportBar, Button, Icon, Crest, ScoreDisplay, StatusBadge,
-  ],
+  standalone: false,
   templateUrl: './match-list.html',
   styleUrl: './match-list.css',
 })

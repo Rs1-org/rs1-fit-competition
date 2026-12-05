@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormBuilder, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
 import { CompetitionService } from '../../core/services/competition.service';
@@ -9,27 +8,16 @@ import { CompetitionDetailsDto, CompetitionListDto } from '../../core/models/com
 import { emptyPage } from '../../core/models/paged-result';
 import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
-import { CompetitionForm } from '../../components/competition-form/competition-form';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ToastService } from '../../core/services/toast.service';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
-import { Crest } from '../../shared/components/crest/crest';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 import { competitionCode } from '../../shared/match/match-display';
 
 interface Query { page: number; search?: string; countryPublicId?: string; }
 
 @Component({
   selector: 'app-competition-list',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule, RouterLink, CompetitionForm, FilterCard, Pagination, Skeleton, EmptyState, ErrorBanner, Button, Icon, Crest,
-  ],
+  standalone: false,
   templateUrl: './competition-list.html',
 })
 export class CompetitionList {

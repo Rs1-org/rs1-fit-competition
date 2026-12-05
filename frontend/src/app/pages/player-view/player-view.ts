@@ -1,6 +1,6 @@
-import { CommonModule, formatNumber } from '@angular/common';
+import { formatNumber } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   hasPlayerHistoryData,
   PlayerAppearance,
@@ -11,19 +11,13 @@ import { pictureToDataUrl } from '../../core/models/person.models';
 import { HistoryService } from '../../core/services/history.service';
 import { PlayerService } from '../../core/services/player.service';
 import { fadeSwap } from '../../core/animations/motion';
-import { AppDatePipe, AppNumberPipe, REGIONAL_LOCALE } from '../../shared/pipes/regional-format.pipes';
-import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { Chart, ChartSeries } from '../../shared/components/chart/chart';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { ImageZoom } from '../../shared/components/image-zoom/image-zoom';
+import { REGIONAL_LOCALE } from '../../shared/pipes/regional-format.pipes';
+import { ChartSeries } from '../../shared/components/chart/chart';
 import { apiErrorMessage } from '../../core/utils/api-error';
 
 @Component({
   selector: 'app-player-view',
-  imports: [CommonModule, RouterModule, AppDatePipe, AppNumberPipe, Breadcrumb, StatTile, Chart, Skeleton, EmptyState, ErrorBanner, ImageZoom],
+  standalone: false,
   templateUrl: './player-view.html',
   styleUrls: ['./player-view.css', './person-profile.css'],
   animations: [fadeSwap],

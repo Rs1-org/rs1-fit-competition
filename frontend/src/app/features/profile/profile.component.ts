@@ -1,13 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { UserStateService } from '../../core/services/user-state.service';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, AppDatePipe, StatTile],
+  standalone: false,
   templateUrl: './profile.component.html',
   styleUrl: '../../pages/player-view/person-profile.css',
 })

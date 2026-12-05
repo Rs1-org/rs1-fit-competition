@@ -19,6 +19,7 @@ import { emptyPage } from '../../core/models/paged-result';
 import { UserStateService } from '../../core/services/user-state.service';
 import { MatchDetailsDto } from '../../core/models/match';
 import { goalscorers, kickoffCountdown, latestMinute, statusNote } from '../../shared/match/match-display';
+import { MatchesModule } from '../../modules/matches/matches.module';
 
 registerLocaleData(localeBs);
 
@@ -44,6 +45,7 @@ const lineup = {
 
 function setup(getBySlug: () => unknown, options: { canManage?: boolean; premium?: boolean; watch?: () => unknown; sheet?: unknown } = {}) {
   TestBed.configureTestingModule({
+    imports: [MatchesModule],
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'derby' })) } },
@@ -160,7 +162,8 @@ describe('MatchDetail', () => {
 describe('match tabs', () => {
   function tab<T>(component: new () => T, options: Parameters<typeof setup>[1] = {}, match: MatchDetailsDto = derby) {
     setup(() => of(match), options);
-    TestBed.overrideComponent(component as never, { add: { providers: [MatchPageStore] } });
+    // The tabs read the store MatchDetail normally provides.
+    TestBed.configureTestingModule({ providers: [MatchPageStore] });
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     return fixture;

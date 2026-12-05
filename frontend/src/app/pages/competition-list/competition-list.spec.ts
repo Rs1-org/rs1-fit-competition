@@ -11,6 +11,7 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { CompetitionListDto } from '../../core/models/competition';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { CompetitionsModule } from '../../modules/competitions/competitions.module';
 
 function page<T>(items: T[]): PagedResult<T> {
   return { ...emptyPage<T>(), items, totalCount: items.length, totalPages: 1 };
@@ -23,7 +24,7 @@ const league: CompetitionListDto = {
 function render(role: { manage: boolean; admin: boolean }, getAll = vi.fn(() => of(page([league])))) {
   const confirm = vi.fn(async () => false);
   TestBed.configureTestingModule({
-    imports: [CompetitionList],
+    imports: [CompetitionsModule],
     providers: [
       provideRouter([]),
       { provide: CompetitionService, useValue: { getAll } },

@@ -5,16 +5,12 @@ import { catchError, map } from 'rxjs/operators';
 import { GalleryItem, GallerySection, GalleryService } from '../../core/services/gallery.service';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { UploadProgress } from '../../shared/components/upload-progress/upload-progress';
-import { FileDrop } from '../../shared/components/file-drop/file-drop';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { listStagger, popIn } from '../../core/animations/motion';
 import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-image-gallery',
-  imports: [UploadProgress, FileDrop, Skeleton, ErrorBanner, EmptyState],
+  standalone: false,
   templateUrl: './image-gallery.html',
   styleUrl: './image-gallery.css',
   animations: [popIn, listStagger],

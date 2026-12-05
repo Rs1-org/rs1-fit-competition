@@ -1,7 +1,6 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { fileToBase64 } from '../../core/helpers/file.helper';
 import { PlayerAppearance, PlayerHistoryForm } from '../../core/models/history.models';
@@ -14,15 +13,6 @@ import { SubPositionService } from '../../core/services/subposition.service';
 import { Position, SubPosition } from '../../core/models/formation.models';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { fadeSwap } from '../../core/animations/motion';
-import { UploadProgress } from '../../shared/components/upload-progress/upload-progress';
-import { AppDatePipe } from '../../shared/pipes/regional-format.pipes';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { Button } from '../../shared/components/button/button';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { InputBox } from '../../shared/components/input-box/input-box';
-import { FileDrop } from '../../shared/components/file-drop/file-drop';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
 
@@ -41,7 +31,7 @@ function positionWhenSubPosition(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-manage-players',
-  imports: [CommonModule, ReactiveFormsModule, UploadProgress, AppDatePipe, SectionCard, Button, Skeleton, ErrorBanner, EmptyState, InputBox, FileDrop],
+  standalone: false,
   templateUrl: './manage-players.html',
   styleUrl: '../staff-form.css',
   animations: [fadeSwap],

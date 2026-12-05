@@ -1,8 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, map, switchMap, timer } from 'rxjs';
-import { AppDateTimePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
 import { MatchService } from '../../core/services/match.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { MatchDetailsDto } from '../../core/models/match';
@@ -10,22 +8,15 @@ import { saveBlob } from '../../core/helpers/download.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { ToastService } from '../../core/services/toast.service';
 import { goalscorers, kickoffCountdown, latestMinute, matchPhase, statusNote } from '../../shared/match/match-display';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { Crest } from '../../shared/components/crest/crest';
-import { ScoreDisplay } from '../../shared/components/score-display/score-display';
-import { StatusBadge } from '../../shared/components/status-badge/status-badge';
-import { SectionTabs, SectionTab } from '../../shared/components/section-tabs/section-tabs';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { Icon } from '../../shared/components/icon/icon';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
+import { SectionTab } from '../../shared/components/section-tabs/section-tabs';
 import { MatchPageStore } from './match-page.store';
 
 const COUNTDOWN_REFRESH_MS = 30_000;
 
 @Component({
   selector: 'app-match-detail',
-  imports: [RouterLink, RouterOutlet, AppDateTimePipe, AppNumberPipe, Breadcrumb, Crest, ScoreDisplay, StatusBadge, SectionTabs, EmptyState, Skeleton, Icon, HasRoleDirective],
+  standalone: false,
   providers: [MatchPageStore],
   templateUrl: './match-detail.html',
   styleUrl: './match-detail.css',

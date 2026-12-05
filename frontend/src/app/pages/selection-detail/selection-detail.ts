@@ -1,21 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { SelectionOption, SelectionService } from '../../core/services/selection.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
-import { FormChips } from '../../shared/components/form-chips/form-chips';
-import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { Crest } from '../../shared/components/crest/crest';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { PlayerCard } from '../../shared/components/player-card/player-card';
-import { MatchRow } from '../../shared/components/match-row/match-row';
 import { crestColour } from '../../shared/match/match-display';
 import { FormResult, matchPhase } from '../../shared/match/match-display';
 import { HistoryService } from '../../core/services/history.service';
@@ -75,20 +64,7 @@ const emptyDetail = (loading: boolean, error = '', data: SelectionOption | null 
 
 @Component({
   selector: 'app-selection-detail',
-  imports: [
-    RouterLink,
-    AppNumberPipe,
-    FormChips,
-    Breadcrumb,
-    Crest,
-    StatTile,
-    SectionCard,
-    EmptyState,
-    Skeleton,
-    ErrorBanner,
-    PlayerCard,
-    MatchRow,
-  ],
+  standalone: false,
   templateUrl: './selection-detail.html',
   styleUrl: './selection-detail.css',
 })

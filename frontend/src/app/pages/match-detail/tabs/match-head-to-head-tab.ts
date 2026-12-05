@@ -6,19 +6,13 @@ import { HeadToHead } from '../../../core/models/statistic';
 import { StatisticService } from '../../../core/services/statistic.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../../shared/components/error-banner/error-banner';
-import { Paywall } from '../../../shared/components/paywall/paywall';
-import { SectionCard } from '../../../shared/components/section-card/section-card';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { AppDatePipe } from '../../../shared/pipes/regional-format.pipes';
 import { MatchPageStore } from '../match-page.store';
 
 interface H2hState { loading: boolean; data: HeadToHead | null; error: string; }
 
 @Component({
   selector: 'app-match-head-to-head-tab',
-  imports: [AppDatePipe, EmptyState, ErrorBanner, Paywall, SectionCard, Skeleton],
+  standalone: false,
   templateUrl: './match-head-to-head-tab.html',
   styleUrl: './match-head-to-head-tab.css',
 })

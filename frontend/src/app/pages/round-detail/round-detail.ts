@@ -1,9 +1,9 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
-import { AppDateTimePipe, AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
+import { AppDateTimePipe } from '../../shared/pipes/regional-format.pipes';
 import { RoundService } from '../../core/services/round.service';
 import { MatchService } from '../../core/services/match.service';
 import { RoundDetailsDto } from '../../core/models/round';
@@ -11,21 +11,14 @@ import { MatchListDto } from '../../core/models/match';
 import { fetchAllPages, MAX_PAGE_SIZE } from '../../core/helpers/paging.helper';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { matchPhase, competitionCode } from '../../shared/match/match-display';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { EntityHeader } from '../../shared/components/entity-header/entity-header';
-import { StatTile } from '../../shared/components/stat-tile/stat-tile';
-import { MatchRow } from '../../shared/components/match-row/match-row';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
 
 interface RoundState { data: RoundDetailsDto | null; loading: boolean; error: string; notFound: boolean; }
 interface MatchesState { data: MatchListDto[] | null; loading: boolean; error: string; }
 
 @Component({
   selector: 'app-round-detail',
-  standalone: true,
-  imports: [RouterLink, AppNumberPipe, Breadcrumb, EntityHeader, StatTile, MatchRow, Skeleton, EmptyState, ErrorBanner],
+  standalone: false,
   templateUrl: './round-detail.html',
   styleUrl: './round-detail.css',
 })

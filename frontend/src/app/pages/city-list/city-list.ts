@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AppNumberPipe } from '../../shared/pipes/regional-format.pipes';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { CityForm } from '../../components/city-form/city-form';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { CityService } from '../../core/services/city-services';
 import { CountryService } from '../../core/services/country-service';
 import { CityDetailsDto, CityListDto, CityListFilter } from '../../core/models/city';
@@ -9,19 +8,12 @@ import { emptyPage } from '../../core/models/paged-result';
 import { UserStateService } from '../../core/services/user-state.service';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
-import { Pagination } from '../../shared/components/pagination/pagination';
-import { ImportExportBar } from '../../shared/components/import-export-bar/import-export-bar';
 import { ExportFormat, SortParams } from '../../core/models/import-export';
 import { ariaSort, nextSort, sortIndicator } from '../../core/helpers/sort-state.helper';
 import { ConfirmDialogService, deleteConfirm } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../core/services/toast.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { FilterCard, FilterChip } from '../../shared/components/filter-card/filter-card';
-import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { Button } from '../../shared/components/button/button';
-import { Icon } from '../../shared/components/icon/icon';
+import { FilterChip } from '../../shared/components/filter-card/filter-card';
 
 /** Mirrors the backend rule: max population must be >= min population. */
 function populationRangeValidator(group: AbstractControl): ValidationErrors | null {
@@ -33,11 +25,7 @@ function populationRangeValidator(group: AbstractControl): ValidationErrors | nu
 
 @Component({
   selector: 'app-city-list',
-  standalone: true,
-  imports: [
-    CityForm, AppNumberPipe, ReactiveFormsModule, Pagination, ImportExportBar, FilterCard, Skeleton, EmptyState, ErrorBanner,
-    Button, Icon,
-  ],
+  standalone: false,
   templateUrl: './city-list.html',
   styleUrl: './city-list.css',
 })

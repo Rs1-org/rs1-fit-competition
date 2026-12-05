@@ -1,4 +1,15 @@
+import { reflectComponentType, Type } from '@angular/core';
 import { Route, UrlSegment } from '@angular/router';
+import { App } from '../app';
+import { CountryList } from '../pages/country-list/country-list';
+import { CityList } from '../pages/city-list/city-list';
+import { StadiumList } from '../pages/stadium-list/stadium-list';
+import { MatchList } from '../pages/match-list/match-list';
+import { CompetitionList } from '../pages/competition-list/competition-list';
+import { Statistics } from '../pages/statistics/statistics';
+import { PremiumResult } from '../pages/premium-result/premium-result';
+import { PlayerList } from '../pages/player-list/player-list';
+import { SelectionList } from '../pages/selection-list/selection-list';
 import { routes } from '../app.routes';
 import { statisticsRoutes } from './statistics/statistics-routing.module';
 import { premiumRoutes } from './premium/premium-routing.module';
@@ -39,6 +50,15 @@ describe('feature NgModule routing', () => {
     expect(canMatch(geo, 'clubs')).toBe(false);
     expect(canMatch(moduleFor('MatchesModule'), 'manage-statistics/abc')).toBe(true);
     expect(canMatch(moduleFor('ClubsModule'), 'country-list')).toBe(false);
+  });
+
+  it('declares screens in their NgModule instead of making them standalone', () => {
+    const screens: Type<unknown>[] = [
+      App, CountryList, CityList, StadiumList, MatchList, CompetitionList, Statistics, PremiumResult, PlayerList, SelectionList,
+    ];
+    for (const screen of screens) {
+      expect(reflectComponentType(screen)?.isStandalone, screen.name).toBe(false);
+    }
   });
 
   it('sends unknown URLs to the home page from the last route', () => {

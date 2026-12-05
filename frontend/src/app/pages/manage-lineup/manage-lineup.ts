@@ -1,7 +1,6 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FormControl } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
@@ -21,13 +20,8 @@ import { PlayerSelectionHistory } from '../../core/models/history.models';
 import { Formation, Position, SubPosition } from '../../core/models/formation.models';
 import { Player, Referee } from '../../core/models/person.models';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb/breadcrumb';
-import { Button } from '../../shared/components/button/button';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
-import { ErrorBanner } from '../../shared/components/error-banner/error-banner';
-import { SectionCard } from '../../shared/components/section-card/section-card';
-import { PersonAutocomplete, PersonSuggestion } from '../../shared/components/person-autocomplete/person-autocomplete';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { Crumb } from '../../shared/components/breadcrumb/breadcrumb';
+import { PersonSuggestion } from '../../shared/components/person-autocomplete/person-autocomplete';
 
 export interface LineupDraft {
   playerPublicId: string;
@@ -83,7 +77,7 @@ export function lineupErrors(rows: LineupDraft[]): string[] {
 
 @Component({
   selector: 'app-manage-lineup',
-  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, Breadcrumb, Button, EmptyState, ErrorBanner, SectionCard, PersonAutocomplete, HasRoleDirective],
+  standalone: false,
   templateUrl: './manage-lineup.html',
   styleUrls: ['../staff-form.css', './manage-lineup.css'],
 })

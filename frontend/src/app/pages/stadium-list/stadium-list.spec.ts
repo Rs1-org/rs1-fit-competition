@@ -16,6 +16,7 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
 import { StadiumListDto } from '../../core/models/stadium';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { GeoModule } from '../../modules/geo/geo.module';
 
 registerLocaleData(localeBs);
 
@@ -31,7 +32,7 @@ const grbavica: StadiumListDto = {
 function render(role: { manage: boolean; admin: boolean }, getAll = vi.fn(() => of(page([grbavica])))) {
   const confirm = vi.fn(async () => false);
   TestBed.configureTestingModule({
-    imports: [StadiumList],
+    imports: [GeoModule],
     providers: [
       provideRouter([]),
       provideHttpClient(),

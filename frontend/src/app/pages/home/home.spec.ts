@@ -12,13 +12,14 @@ import { CompetitionService } from '../../core/services/competition.service';
 import { SelectionService } from '../../core/services/selection.service';
 import { emptyPage } from '../../core/models/paged-result';
 import { MatchListDto } from '../../core/models/match';
+import { HomeModule } from '../../modules/home/home.module';
 
 describe('Home', () => {
   let fixture: ComponentFixture<Home>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Home],
+      imports: [HomeModule],
       providers: [
         provideRouter([]),
         { provide: MatchService, useValue: { getAll: () => of(emptyPage()) } },

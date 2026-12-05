@@ -14,6 +14,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog/con
 import { CompetitionDetailsDto } from '../../core/models/competition';
 import { SeasonListDto } from '../../core/models/season';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
+import { CompetitionsModule } from '../../modules/competitions/competitions.module';
 
 registerLocaleData(localeBs);
 
@@ -32,7 +33,7 @@ const current: SeasonListDto = {
 
 function render(competition: Observable<CompetitionDetailsDto> = of(league), manage = false) {
   TestBed.configureTestingModule({
-    imports: [CompetitionDetail],
+    imports: [CompetitionsModule],
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'premijer-liga' })) } },

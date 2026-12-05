@@ -20,6 +20,7 @@ import { SeasonDetailsDto } from '../../core/models/season';
 import { MatchListDto } from '../../core/models/match';
 import { emptyPage, PagedResult } from '../../core/models/paged-result';
 import { TeamResults } from '../../core/models/statistic';
+import { CompetitionsModule } from '../../modules/competitions/competitions.module';
 
 registerLocaleData(localeBs);
 
@@ -57,7 +58,7 @@ function render(options: Options = {}) {
     { ...finished('Other', 'Team', 1, 0, '2026-08-08T18:00:00Z'), seasonName: '2025/26' },
   ])));
   TestBed.configureTestingModule({
-    imports: [SeasonDetail],
+    imports: [CompetitionsModule],
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: season.slug })) } },

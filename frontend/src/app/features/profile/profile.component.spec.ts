@@ -3,13 +3,14 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { UserStateService } from '../../core/services/user-state.service';
 import { ProfileComponent } from './profile.component';
+import { AccountModule } from '../../modules/account/account.module';
 
 describe('ProfileComponent', () => {
   let fixture: ComponentFixture<ProfileComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfileComponent],
+      imports: [AccountModule],
       providers: [
         provideRouter([]),
         {

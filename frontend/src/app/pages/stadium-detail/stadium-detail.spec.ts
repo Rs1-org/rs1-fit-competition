@@ -53,7 +53,10 @@ describe('StadiumDetail', () => {
     getAll = vi.fn((_page: number, _size: number, filter: MatchListFilter) =>
       of(filter.phase === 'results' ? paged([], options.played ?? 0) : options.matches ?? paged([])));
     await TestBed.configureTestingModule({
-      imports: [StadiumDetail],
+      // Leaflet, the form and the shared tiles have their own specs; keep them out of this one.
+      declarations: [StadiumDetail],
+      imports: [AppNumberPipe, AppDayLabelPipe, RouterLink],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'kosevo' })) } },
@@ -61,12 +64,7 @@ describe('StadiumDetail', () => {
         { provide: MatchService, useValue: { getAll } },
         { provide: UserStateService, useValue: { canManage: signal(options.canManage ?? false) } },
       ],
-    })
-      // Leaflet, the form and the shared tiles have their own specs; keep them out of this one.
-      .overrideComponent(StadiumDetail, {
-        set: { imports: [AppNumberPipe, AppDayLabelPipe, RouterLink], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
-      })
-      .compileComponents();
+    }).compileComponents();
 
     const fixture = TestBed.createComponent(StadiumDetail);
     fixture.detectChanges();
