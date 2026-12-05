@@ -4,14 +4,15 @@ import { Statistics } from '../../pages/statistics/statistics';
 import { StatisticsCharts } from '../../pages/statistics/statistics-charts';
 import { AdvancedStatistics } from '../../pages/advanced-statistics/advanced-statistics';
 
-const routes: Routes = [
-  { path: 'statistics/advanced', component: AdvancedStatistics },
-  { path: 'statistics/charts', component: StatisticsCharts },
-  { path: 'statistics', component: Statistics },
+/** Mounted at /statistics by the root router. */
+export const statisticsRoutes: Routes = [
+  { path: 'advanced', component: AdvancedStatistics },
+  { path: 'charts', component: StatisticsCharts },
+  { path: '', pathMatch: 'full', component: Statistics },
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forChild(statisticsRoutes)],
   exports: [RouterModule],
 })
 export class StatisticsRoutingModule {}

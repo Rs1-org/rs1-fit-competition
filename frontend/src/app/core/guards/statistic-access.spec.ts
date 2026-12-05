@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AdminModeratorGuard } from './admin-moderator.guard';
 import { TokenService } from '../services/token.service';
 import { UserStateService } from '../services/user-state.service';
-import { routes } from '../../app.routes';
+import { matchesRoutes as routes } from '../../modules/matches/matches-routing.module';
 
 describe('Statistic form access', () => {
   it.each([[null, false, false], ['token', false, false], ['token', true, true]] as const)(

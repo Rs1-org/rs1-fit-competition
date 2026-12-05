@@ -10,8 +10,10 @@ import { MatchReviewsTab } from '../../pages/match-detail/tabs/match-reviews-tab
 import { MatchHeadToHeadTab } from '../../pages/match-detail/tabs/match-head-to-head-tab';
 import { ManageMatch } from '../../pages/manage-match/manage-match';
 import { ManageLineup } from '../../pages/manage-lineup/manage-lineup';
+import { LiveTable } from '../../pages/live/live';
+import { StatisticForm } from '../../components/statistic-form/statistic-form';
 
-/** Lazy feature area: match list, match page with its tabs, match and lineup management. */
+/** Lazy feature area: match list, live table, match page with its tabs, match, lineup and match statistics management. */
 @NgModule({
   imports: [
     MatchesRoutingModule,
@@ -25,6 +27,8 @@ import { ManageLineup } from '../../pages/manage-lineup/manage-lineup';
     MatchHeadToHeadTab,
     ManageMatch,
     ManageLineup,
+    LiveTable,
+    StatisticForm,
   ],
 })
 export class MatchesModule {}
